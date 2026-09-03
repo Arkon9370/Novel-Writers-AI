@@ -1,0 +1,58 @@
+llm:
+  providers:
+    default:
+      kind: mock          # "mock" runs fully offline; switch to "ollama" for real generation
+    ollama_strong:
+      kind: ollama
+      base_url: "http://localhost:11434"
+      model: "llama3"
+      timeout: 180
+    ollama_fast:
+      kind: ollama
+      base_url: "http://localhost:11434"
+      model: "phi3"
+      timeout: 60
+  routing:
+    default: default
+    planning: default        # -> ollama_strong in production
+    writing: default          # -> ollama_strong (best prose model) in production
+    criticism: default
+    classification: default   # -> ollama_fast in production
+    summarization: default
+
+pipeline:
+  max_revision_iterations: 2
+  retry_attempts: 3
+  retry_wait_seconds: 2
+
+quality_thresholds:
+  overall: 7.0
+  continuity: 7.0
+
+vector_store:
+  kind: chroma              # "chroma" | future: qdrant/pinecone/weaviate
+  persist_directory: "./vector_store"
+  collection_name: "novel_writer"
+  relevance_threshold: 0.15   # cosine similarity floor; hashing embeddings score lower than real embeddings
+  embedding:
+    kind: hashing            # "hashing" (offline, deterministic) | "sentence_transformer" (needs model-hub access)
+    dims: 384
+
+story_bible:
+  storage_dir: "./story_bible"
+
+checkpointing:
+  sqlite_path: "./checkpoints.sqlite"
+
+database:
+  url: "sqlite:///./novel_writer.db"   # override with DATABASE_URL env var for Postgres
+
+redis:
+  host: "localhost"
+  port: 6379
+  db: 0
+
+export:
+  output_dir: "output"
+  formats:
+    markdown: true

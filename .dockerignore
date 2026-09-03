@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.env
+*.db
+checkpoints.sqlite
+vector_store/
+story_bible/
+output/
+.git/
+.gitignore
+novel-writer-*.zip
+apps/frontend/node_modules/
+apps/frontend/.next/

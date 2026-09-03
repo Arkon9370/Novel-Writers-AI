@@ -1,0 +1,40 @@
+{
+  "results": [
+    {
+      "task_id": "basic_fantasy",
+      "category": "novel_generation",
+      "description": "Simple novel generation, no reference documents",
+      "agent": {
+        "task_id": "basic_fantasy",
+        "task_success": true,
+        "tool_calls_attempted": 3,
+        "tool_calls_succeeded": 3,
+        "agent_failures": [],
+        "total_latency_seconds": 0.15302038192749023,
+        "node_count": 33
+      },
+      "novel": {
+        "task_id": "basic_fantasy",
+        "chapters_generated": 3,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.900000000000001,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "basic_fantasy",
+        "generation_time_seconds": 0.15302038192749023,
+        "llm_calls": 33,
+        "revision_count": 0,
+        "checkpoint_recovered": null
+      },
+      "error": null
+    }
+  ]
+}

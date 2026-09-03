@@ -1,0 +1,52 @@
+[
+  {
+    "id": "basic_fantasy",
+    "category": "novel_generation",
+    "description": "Simple novel generation, no reference documents",
+    "prompt": "A soldier discovers his memories have been artificially created",
+    "chapter_count": 3,
+    "reference_files": []
+  },
+  {
+    "id": "basic_scifi",
+    "category": "novel_generation",
+    "description": "Different genre, tests genre-adaptive story architecture",
+    "prompt": "A colony ship's AI must decide whether to wake the crew early after detecting an anomaly",
+    "chapter_count": 3,
+    "reference_files": []
+  },
+  {
+    "id": "with_reference_docs",
+    "category": "reference_document",
+    "description": "Novel generation with an ingested worldbuilding reference document, checks the Research Agent retrieves and cites it",
+    "prompt": "A soldier discovers his memories have been artificially created",
+    "chapter_count": 2,
+    "reference_files": ["worldbuilding_notes.txt"]
+  },
+  {
+    "id": "revision_workflow",
+    "category": "revision",
+    "description": "Generate then submit feedback targeting one chapter, checks selective regeneration and that untouched chapters are unchanged",
+    "prompt": "A detective investigates a murder in a city where memories can be traded",
+    "chapter_count": 3,
+    "reference_files": [],
+    "feedback": "Chapter 2 feels flat, make the antagonist more menacing."
+  },
+  {
+    "id": "continuity_stress",
+    "category": "continuity",
+    "description": "Longer chapter count to stress-test character-state persistence across many chapters",
+    "prompt": "A queen must choose between her kingdom and her exiled sister",
+    "chapter_count": 5,
+    "reference_files": []
+  },
+  {
+    "id": "checkpoint_recovery",
+    "category": "resilience",
+    "description": "Simulates a crash mid-generation and measures whether resume completes without restarting from scratch",
+    "prompt": "An archivist finds a book that rewrites itself every time it is closed",
+    "chapter_count": 3,
+    "reference_files": [],
+    "simulate_crash_after_node": "scene_planner"
+  }
+]

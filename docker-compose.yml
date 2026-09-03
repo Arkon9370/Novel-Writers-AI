@@ -1,0 +1,141 @@
+name: multi-agent-novel-writer
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: novelwriter
+      POSTGRES_PASSWORD: novelwriter_dev
+      POSTGRES_DB: novelwriter
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U novelwriter"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------------------------------------------------------------------
+  # MCP servers, each its own container reachable over the network via
+  # streamable-HTTP (Section 12/38). The api service points at them
+  # through MCP_<NAME>_URL env vars; mcp_servers/client.py resolves those
+  # and connects over HTTP instead of spawning a local stdio subprocess --
+  # same server code, same agent code, just a different transport.
+  # ---------------------------------------------------------------------
+  mcp-knowledge:
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+    command: ["python", "-m", "mcp_servers.knowledge_server.server"]
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+    volumes:
+      - story_bible_data:/app/story_bible
+      - vector_store_data:/app/vector_store
+    expose:
+      - "8000"
+
+  mcp-story:
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+    command: ["python", "-m", "mcp_servers.story_server.server"]
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+    volumes:
+      - story_bible_data:/app/story_bible
+      - vector_store_data:/app/vector_store
+    expose:
+      - "8000"
+
+  mcp-research:
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+    command: ["python", "-m", "mcp_servers.research_server.server"]
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+    expose:
+      - "8000"
+
+  mcp-utility:
+    build:
+      context: .
+      dockerfile: docker/mcp/Dockerfile
+    command: ["python", "-m", "mcp_servers.utility_server.server"]
+    environment:
+      MCP_TRANSPORT: streamable-http
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8000"
+    expose:
+      - "8000"
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mcp-knowledge:
+        condition: service_started
+      mcp-story:
+        condition: service_started
+      mcp-research:
+        condition: service_started
+      mcp-utility:
+        condition: service_started
+    environment:
+      DATABASE_URL: "postgresql+psycopg2://novelwriter:novelwriter_dev@postgres:5432/novelwriter"
+      MCP_KNOWLEDGE_SERVER_URL: "http://mcp-knowledge:8000/mcp"
+      MCP_STORY_SERVER_URL: "http://mcp-story:8000/mcp"
+      MCP_RESEARCH_SERVER_URL: "http://mcp-research:8000/mcp"
+      MCP_UTILITY_SERVER_URL: "http://mcp-utility:8000/mcp"
+    ports:
+      - "8000:8000"
+    volumes:
+      - output_data:/app/output
+      - checkpoint_data:/app/checkpoints
+      - story_bible_data:/app/story_bible
+      - vector_store_data:/app/vector_store
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend/Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: "http://localhost:8000"
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  redis_data:
+  story_bible_data:
+  vector_store_data:
+  output_data:
+  checkpoint_data:
