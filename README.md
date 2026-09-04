@@ -2,7 +2,9 @@
 
 **An agentic AI system that plans, researches, drafts, critiques, and revises full-length novels -> built with LangGraph, the Model Context Protocol (MCP), and Retrieval-Augmented Generation (RAG).**
 
-**Status**: `WORK IN PROGRESS`
+**Status**: **Active Development**
+- multi-agent workflow, MCP integration, persistent memory and evaluation framework implemented
+- frontend and end-to-end refinement ongoing.
 
 > This project started as two smaller experiments: a linear "Planner -> Researcher -> Writer -> Editor" book generator pipeline, and a standalone MCP-powered RAG assistant all evolved into something closer to a real writing platform: a graph of specialized agents that plan a story, build and maintain a persistent "Story Bible", write scene by scene, critique their own output from multiple angles, and revise only what actually needs revising.
 
