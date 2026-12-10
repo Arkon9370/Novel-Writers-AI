@@ -1,6 +1,19 @@
 # Testing
 
-Install the locked environments with `make setup`.
+This guide lists repeatable verification commands and the environments needed for each test tier.
+
+## Table of contents
+
+1. [Backend and static checks](#backend-and-static-checks)
+2. [Browser acceptance](#browser-acceptance)
+3. [Test environment](#test-environment)
+4. [Evaluation benchmark](#evaluation-benchmark)
+5. [Live Ollama smoke test](#live-ollama-smoke-test)
+6. [Related documents](#related-documents)
+
+## Backend and static checks
+
+Install the locked dependencies and run the checks from the repository root. [Installation and setup](../README.md#installation-and-setup)
 
 ```bash
 make test
@@ -11,35 +24,58 @@ make build
 make typecheck
 ```
 
-The Python acceptance test starts actual API and worker processes, runs the three-chapter archivist novel, checks approval and restart behavior, and parses all five exports. The browser test drives Next.js and FastAPI together using Chromium.
+`make test-e2e` runs the Python API acceptance case against real API and worker processes in the deterministic demo. It checks review, restart recovery, scene edits, and exports. The Chromium suite has a separate command.
 
-```bash
-cd apps/frontend
-npx playwright install chromium
-npm run test:e2e
-```
+## Browser acceptance
 
-For PostgreSQL acceptance, point `DATABASE_URL` at a disposable database and run:
+1. Use an installed Playwright Chromium build, or install Chromium through the locked frontend tooling.
+2. Run the browser suite. It starts its own Next.js and FastAPI servers and uses temporary demo data.
+
+   ```bash
+   cd apps/frontend
+   npx playwright install chromium
+   npm run test:e2e
+   ```
+
+A first-time Chromium installation requires a separate browser download. Use your installed browser cache when available.
+
+## Test environment
+
+| Setting | Purpose |
+| --- | --- |
+| `NOVEL_LLM_MODE=demo` | Uses deterministic model fixtures. |
+| `NOVEL_DATA_DIR` | Keeps test data separate from a working manuscript. Acceptance fixtures create isolated directories. |
+| `NOVEL_TEST_POSTGRES=1` and `DATABASE_URL` | Opt into PostgreSQL acceptance with SQL Story Bible storage. Use a disposable database. |
+| Redis listener at loopback port 6379 | Enables the five tests that require a reachable Redis. They skip when it is absent. |
+| `NOVEL_TEST_OLLAMA=1`, `OLLAMA_MODEL`, and optional `OLLAMA_BASE_URL` | Enables a live Ollama smoke test against an installed local model. |
 
 ```bash
 NOVEL_TEST_POSTGRES=1 uv run --locked pytest -q tests/test_demo_acceptance.py
+uv run --locked pytest --cov=agents --cov=apps --cov=graph --cov=memory --cov=llm \
+  --cov=exporters --cov=ingestion --cov=mcp_servers --cov-report=term-missing -q
 ```
 
-The acceptance test enables SQL Story Bible persistence with this flag. Redis integration tests use an isolated local Redis at port 6379. They are skipped when that service is absent.
+## Evaluation benchmark
 
 ```bash
-uv run --locked pytest --cov=agents --cov=apps --cov=graph --cov=memory --cov=llm --cov=exporters --cov=ingestion --cov=mcp_servers --cov-report=term-missing
 make benchmark
 ```
 
-The benchmark emits JSON and Markdown reports in `evaluation/runs/`. For an explicit live benchmark, configure a provider and use `uv run --locked novelwriter benchmark --live`. That command may make billable provider calls. See [TEST_REPORT.md](TEST_REPORT.md) for the measured implementation state.
+The benchmark writes JSON and Markdown to `evaluation/runs/` by default. Demo scores measure the test pipeline. For an explicit live run, configure a provider and use `uv run --locked novelwriter benchmark --live`. Hosted providers can make billable calls. [Recorded deterministic results](evaluation/deterministic.md)
 
 ## Live Ollama smoke test
 
-With Ollama listening on loopback and the model installed, run:
+Install a compatible model and start Ollama on loopback before running the smoke test.
 
 ```bash
-NOVEL_TEST_OLLAMA=1 OLLAMA_MODEL=qwen2.5:1.5b uv run --locked pytest -s -q tests/test_ollama_live.py
+NOVEL_TEST_OLLAMA=1 OLLAMA_MODEL=qwen2.5:1.5b \
+  uv run --locked pytest -s -q tests/test_ollama_live.py
 ```
 
-Set `OLLAMA_BASE_URL` if Ollama uses a different loopback port. The test creates an isolated SQLite workspace and generates two scenes through the API. A compatible edit to the first scene should let both scenes return to current. A second edit contradicts an established ledger detail, stopping the recheck at scene one and keeping scene two pending. Removing the contradiction allows both scenes to return to current. The test verifies that scene two's prose and version are preserved and that each job recorded real Ollama calls. A CPU run can take several minutes.
+The test creates an isolated SQLite workspace, generates two scenes, verifies a compatible edit, then tests a contradiction against an established ledger detail. It verifies that review stops at the conflict, the downstream scene remains pending, and both scenes return to Current after the correction. It also checks the model request ledger and preservation of downstream prose and version. A CPU run can take several minutes.
+
+## Related documents
+
+- [Test and deployment report](TEST_REPORT.md)
+- [Deployment](DEPLOYMENT.md)
+- [Troubleshooting](TROUBLESHOOTING.md)

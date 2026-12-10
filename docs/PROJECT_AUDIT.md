@@ -1,6 +1,18 @@
 # Initial repository audit
 
+This document preserves the repository's starting baseline for comparison with the current implementation.
+
+## Table of contents
+
+1. [Audit environment](#audit-environment)
+2. [Initial findings](#initial-findings)
+3. [Related documents](#related-documents)
+
+## Audit environment
+
 The audit began on branch `Arka/development` at `56702e2` with a clean worktree. WSL2 exposes 3.8 GiB of RAM and a GeForce RTX 4050 with 6 GiB VRAM. Python 3.12.16, uv 0.13.12 and Node 22.22.1 are available. Docker, Redis, PostgreSQL and Ollama executables are absent from PATH. Baseline results are tracked in [TEST_REPORT.md](TEST_REPORT.md).
+
+## Initial findings
 
 | Area | Initial implementation and gaps |
 |---|---|
@@ -16,3 +28,9 @@ The audit began on branch `Arka/development` at `56702e2` with a clean worktree.
 | Security | Identifier-based routes are unauthenticated. MCP servers must remain private. File paths, parser bounds, manuscript privacy and checkpoint deserialization need hardening before hosting. |
 
 The existing test files cover the graph, selective feedback, benchmark runner, Chroma, MCP, SQL and Redis. The original API flow test skips without Redis. Browser coverage, multi-user isolation and worker recovery coverage are missing.
+
+## Related documents
+
+- [Development plan](DEVELOPMENT_PLAN.md)
+- [Progress](PROGRESS.md)
+- [Test and deployment report](TEST_REPORT.md)

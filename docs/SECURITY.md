@@ -1,13 +1,39 @@
 # Security and privacy
 
-Loopback demo mode trusts the local operator. Shared mode requires `NOVEL_AUTH_SECRET` and signed, expiring owner tokens. Project ownership is enforced on manuscript, document, export and job routes. Keep the backend and MCP tools on private interfaces. Apply request-rate and body-size limits at the reverse proxy for any shared deployment.
+This document explains the workspace's access model, data handling, and requirements for a shared deployment.
 
-The browser sends bearer credentials to the same-origin API and keeps them in session storage. Rendered manuscript and reference content are plain text. Keep the origin restricted to this application, protect TLS endpoints and rotate the signing secret to revoke outstanding tokens.
+## Table of contents
 
-Uploads have size, extension and per-novel count constraints. Active generations are limited per owner. Archive formats have decompressed-size and entry-count limits. Unicode names are normalized to a safe basename. The raw bytes and vector metadata stay on the application volume. The PDF loader requires extractable text. For publicly accessible ingestion, additional parser isolation and quotas remain advisable.
+1. [Access controls](#access-controls)
+2. [Data and retention](#data-and-retention)
+3. [External services](#external-services)
+4. [Shared deployment review](#shared-deployment-review)
+5. [Related documents](#related-documents)
 
-References are untrusted material passed to the writing agents as data. The model cannot select arbitrary MCP tools or operating-system commands. External search is explicitly enabled with `NOVEL_WEB_RESEARCH=1` and requires configured research queries. Search snippets are attributed and marked unverified. Only the configured provider receives model prompts and retrieved context.
+## Access controls
 
-Delete documents in the Reference library and delete projects from the project list. Project deletion removes the working database rows, file data, index records and checkpoints. Historical backups and any external copies follow their own retention policy.
+The loopback demo trusts the local operator. Shared deployments require `NOVEL_AUTH_SECRET` and signed, expiring owner credentials. The API checks project ownership on manuscript, document, export, and job routes. The browser keeps the provided bearer credential in session storage and sends it through the same-origin API proxy.
 
-The dependency audit identified four unique advisories against ChromaDB 1.5.9, with no fix version listed in the audit. This repository uses its embedded persistent client and keeps Chroma's HTTP server out of the deployment. Treat the dependency as a hosting review item until upstream remediation can be verified. [Chroma upstream tracking](https://github.com/chroma-core/chroma/issues/7909)
+Protect the application origin and HTTPS termination. Rotate the signing secret to revoke previously signed tokens. Keep infrastructure credentials on the server. See [Deployment](DEPLOYMENT.md#production-oriented-setup) for owner provisioning and reverse proxy settings.
+
+## Data and retention
+
+- Uploaded files have extension, size, and per-novel count limits. The upload size limit is 10 MiB. Archive readers enforce archive limits, and filenames are normalized to a basename.
+- Uploaded bytes and vector metadata stay on the application volume. Manuscript and reference content are rendered as text. PDF ingestion requires extractable text.
+- Deleting a reference removes its working file and index records. Project deletion removes its working database records, files, derived vectors, and checkpoints. Backups and external copies follow their own retention policies.
+- Keep manuscripts, credentials, user details, reference documents, and deployment URLs out of diagnostic logs and screenshots.
+
+## External services
+
+Reference excerpts are treated as untrusted data. Agents call predefined MCP tools, and tool endpoints stay private. External research requires `NOVEL_WEB_RESEARCH=1` and configured research queries. Search excerpts include source attribution and are marked unverified. The configured model provider receives the request and the context included in it.
+
+## Shared deployment review
+
+Set request-rate and body-size limits at the proxy. Confirm parser isolation and quotas before making document ingestion publicly accessible. A dependency audit recorded four unique advisories for ChromaDB 1.5.9 and no fixed version at the time of that audit. The application uses Chroma's embedded client and keeps its standalone HTTP server out of the deployment. Current advisory remediation is **To be confirmed**. [Upstream tracking](https://github.com/chroma-core/chroma/issues/7909)
+
+## Related documents
+
+- [API and MCP](API.md)
+- [Deployment](DEPLOYMENT.md)
+- [Database and recovery](DATABASE.md)
+- [Test and deployment report](TEST_REPORT.md)

@@ -1,8 +1,33 @@
 # Test and deployment report
 
-Validated on December 4, 2026 in Ubuntu under WSL2. Python 3.12.16, uv 0.13.12, Node 22.22.1 and npm 9.2.0 were used. For the final integration run, Redis 8.0.5 and PostgreSQL 18 were started in isolated workspace-local environments.
+This report records executed checks and their scope. Historical runs are kept separate from the current documentation audit.
 
-## Results
+## Table of contents
+
+1. [December 10 documentation audit](#december-10-documentation-audit)
+2. [December 4 baseline results](#december-4-baseline-results)
+3. [Reproduction](#reproduction)
+4. [Demonstration scope](#demonstration-scope)
+5. [Story Bible, continuity and settings follow-up](#story-bible-continuity-and-settings-follow-up)
+6. [Local Ollama generation and continuity](#local-ollama-generation-and-continuity)
+7. [Downstream status after a confirmed contradiction](#downstream-status-after-a-confirmed-contradiction)
+8. [Related documents](#related-documents)
+
+The December 4 baseline ran on Ubuntu under WSL 2. Python 3.12.16, uv 0.13.12, Node 22.22.1 and npm 9.2.0 were used. For the final integration run, Redis 8.0.5 and PostgreSQL 18 were started in isolated workspace-local environments.
+
+## December 10 documentation audit
+
+| Check | Result |
+| --- | --- |
+| Backend suite | 54 passed. Five Redis-dependent tests and the opt-in live Ollama test skipped in this run. |
+| Redis-dependent tests | All five passed when rerun separately with a disposable local Redis 8.0.5 service. |
+| Chromium | Both acceptance scenarios passed. The documentation captures were validated at 1440 by 900 pixels. |
+| Static checks and build | Ruff, the uv lock and offline environment checks, ESLint, TypeScript, and the Next.js production build passed. |
+| CLI and evaluation | The demo CLI doctor passed. The documented CLI generated the demo and produced a valid EPUB archive. All six deterministic benchmark tasks passed. |
+| Compose | Demo and production overlay configuration checks passed. No fresh images were built. |
+| Platforms | Ubuntu under WSL 2 using Python 3.12.16, uv 0.13.12, Node.js 22.22.1, and npm 9.2.0. Native macOS, standalone Linux, and Windows Docker Desktop are **To be confirmed**. |
+
+## December 4 baseline results
 
 | Check | Executed result |
 |---|---|
@@ -85,3 +110,10 @@ Local `qwen2.5:3b` then confirmed both the occupation contradiction and a separa
 Restoring Arin's original junior-archivist background in the occupation test copy cleared all six scenes. The saved recovery job recorded 14 completed local `qwen2.5:3b` calls, reviewed six scenes, and reported no conflicts. All six scenes had status `current` at version 1 with empty findings. The saved prose and versions matched the original six-scene manuscript.
 
 The recovery was repeated on December 10, 2026 with the separate ledger-entry test copy and the same local model. It also recorded 14 completed model calls and returned all six scenes to `current` with no findings. Scene prose, versions, and world rules remained unchanged in both copies.
+
+## Related documents
+
+- [Testing](TESTING.md)
+- [Progress](PROGRESS.md)
+- [Deterministic evaluation results](evaluation/deterministic.md)
+- [Deployment](DEPLOYMENT.md)

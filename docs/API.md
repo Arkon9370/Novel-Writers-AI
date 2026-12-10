@@ -1,38 +1,82 @@
-# API and MCP
+# API and MCP reference
 
-FastAPI serves the canonical versioned API under `/api/v1` and retains unversioned routes for compatibility. View `/docs` for input and response schemas. Browser calls go through a Next.js rewrite to the backend. Additional origins can be configured with `NOVEL_CORS_ORIGINS`.
+Use this reference to integrate with the workspace API and configure the application’s Model Context Protocol tools.
 
-| Resource | Operations |
-|---|---|
-| `/projects` | Paginated listing, create, detail, rename and delete. |
-| `/novels` | Start generation with an optional title, genre, scene/chapter targets and approval stages. |
-| `/novels/{id}` | Specification, outline, activity and active job. |
-| `/novels/{id}/specification`, `/novels/{id}/outline` | View artifacts and edit the active review draft using its approval ID. |
-| `/novels/{id}/chapters` | Ordered chapters with scene identifiers and current prose versions. |
-| `/novels/{id}/scenes/{scene_id}` | Edit with an expected version, read history, restore and regenerate. |
-| `/novels/{id}/documents` | Multipart upload, list, search, reindex and delete references. |
-| `/novels/{id}/story-bible` | Character records, locations, rules, factions, events and plot threads. |
-| `/novels/{id}/feedback` | Submit a revision request routed by the feedback analyzer. |
-| `/novels/{id}/export/{format}` | Download Markdown, TXT, DOCX, PDF or EPUB. Repeat `chapter` to select chapters. |
-| `/jobs/{id}` | Durable state, controls, SSE event stream and per-agent provider usage. |
-| `/health`, `/ready`, `/settings` | Liveness, SQL readiness and public execution mode. |
+## Table of contents
 
-Approvals require the current `approval_id` returned by the job. Actions are sent to `POST /jobs/{id}/control`. Pause and cancel are cooperative at node boundaries. Project deletion rejects active jobs and removes records, files, derived vectors and checkpoints. The request ID is available in `X-Request-ID`.
+1. [Access and conventions](#access-and-conventions)
+2. [Workspace endpoints](#workspace-endpoints)
+3. [Job controls and streaming](#job-controls-and-streaming)
+4. [Example request](#example-request)
+5. [MCP tools](#mcp-tools)
+6. [Related documents](#related-documents)
+
+## Access and conventions
+
+Use `/api/v1` on the FastAPI server. The unversioned backend routes are retained for compatibility. The frontend's `/api` rewrite forwards to those unversioned routes. Open `/docs` on the backend for OpenAPI request and response schemas. Use `X-Request-ID` to correlate a response with server diagnostics.
+
+Local-only mode trusts the operator. In a shared deployment, send an owner bearer token in the authorization header. The API checks ownership before exposing project content, and it returns `404` for an inaccessible project. [Security and privacy](SECURITY.md)
+
+## Workspace endpoints
+
+Paths in this table are relative to `/api/v1`.
+
+| Path | Methods and behavior |
+| --- | --- |
+| `/health`, `/ready`, `/settings` | `GET` for liveness, SQL readiness, and public mode or authentication status. |
+| `/projects` | `GET` lists projects using `offset` and `limit`. `POST` creates a project with `project_name`. |
+| `/projects/{project_id}` | `GET` reads a project, `PATCH` renames it, and `DELETE` removes its workspace data. Active jobs block deletion. |
+| `/novels` | `POST` starts a novel with `project_id`, `prompt`, and optional generation targets and review stages. |
+| `/novels/{id}` | `GET` returns the specification, outline, activity, and active job. |
+| `/novels/{id}/specification`, `/novels/{id}/outline` | `GET` reads these artifacts. `PATCH` stages edits for the matching review from `approval_id` and `values`. |
+| `/novels/{id}/chapters` | `GET` returns ordered chapters and saved scenes with their versions. |
+| `/novels/{id}/scenes/{scene_id}` | `PATCH` edits prose using the expected version. |
+| `/novels/{id}/scenes/{scene_id}/versions`, `/novels/{id}/scenes/{scene_id}/restore` | `GET` reads history. `POST` to the restore path accepts `version` and `restore_version`. |
+| `/novels/{id}/feedback`, `/novels/{id}/scenes/{scene_id}/regenerate` | `POST` submits `text` feedback. The second route targets a scene explicitly. |
+| `/novels/{id}/story-bible` | `GET` returns editable starting character profiles and derived story facts separately. |
+| `/novels/{id}/story-bible/world`, `/novels/{id}/story-bible/characters/{character_id}` | `PUT` saves world fields or a character profile. The character payload uses the existing ID. |
+| `/novels/{id}/continuity/recheck` | `POST` queues review of pending scenes in order. It updates fact provenance and continuity statuses while preserving scene versions. |
+| `/novels/{id}/documents` | `GET` lists references and `POST` accepts a multipart upload in the `file` field. |
+| `/novels/{id}/documents/search` | `GET` searches references using `q` and optional `limit`. |
+| `/novels/{id}/documents/{document_id}`, `/novels/{id}/documents/{document_id}/reindex` | `DELETE` removes a reference. `POST` to the reindex path rebuilds its index. |
+| `/novels/{id}/export/{format}` | `GET` downloads `markdown`, `txt`, `docx`, `pdf`, or `epub`. Repeat `chapter` to select chapters. |
+| `/preferences`, `/preferences/models/{provider}` | `GET` and `PUT` on preferences read or save workspace settings. `GET` on the model path lists provider model IDs. |
+
+## Job controls and streaming
+
+| Path | Behavior |
+| --- | --- |
+| `GET /jobs/{id}` | Reads the durable status and current detail. |
+| `POST /jobs/{id}/control` | Accepts `pause`, `resume`, `cancel`, `approve`, or `reject` as `action`. Use the current `approval_id` for an approval or rejection. |
+| `GET /jobs/{id}/events` | Streams status changes and keepalives as server-sent events. The stream ends when the job reaches a terminal, paused, or approval state. |
+| `GET /jobs/{id}/usage` | Returns recorded provider usage grouped by agent. |
+
+Pause and cancel are cooperative. If a control is rejected because its approval is stale, read the job again and use its current state.
+
+## Example request
+
+Create a project in a local demo on the default loopback port. The response supplies `project_id` for a later generation request.
+
+```bash
+curl --fail-with-body --request POST \
+  --header 'Content-Type: application/json' \
+  --data '{"project_name":"Archive demo"}' \
+  http://127.0.0.1:8000/api/v1/projects
+```
 
 ## MCP tools
 
 | Server | Responsibility |
-|---|---|
-| Knowledge | Project-scoped reference search, exact document lookup and narrative summary search. |
-| Story | Character, location, timeline and plot-thread queries and fixed, schema-validated updates. |
-| Research | Optional web, news, article, blog and book queries. Search excerpts are labeled unverified. |
-| Utility | Deterministic counts, reading time, scene-length checks and outline validation. |
+| --- | --- |
+| Knowledge | Project-scoped reference search, document lookup, and narrative summary search. |
+| Story | Character, location, timeline, plot-thread, and validated story updates. |
+| Research | Optional web, news, article, blog, and book queries. Returned search excerpts are marked unverified. |
+| Utility | Word counts, reading time, scene-length checks, and outline validation. |
 
-MCP stdio uses the same Python interpreter as the worker. A private streamable HTTP endpoint can be configured with `MCP_<NAME>_SERVER_URL` and a server started with `MCP_TRANSPORT=streamable-http`. Upload retrieval uses structured MCP responses and can fall back to the project index. Keep the tool endpoints private, since HTTP transport alone supplies no user authorization.
+The default stdio clients start tools with the worker's Python interpreter. For private streamable HTTP, start a tool server with `MCP_TRANSPORT=streamable-http` and set the corresponding `MCP_<NAME>_SERVER_URL` on the application services. Keep those endpoints private. Reference retrieval uses structured responses and can fall back to the project index.
 
-## Story Bible edits and preferences
+## Related documents
 
-- `PUT /novels/{id}/story-bible/world` updates world rules, locations, factions and history.
-- `PUT /novels/{id}/story-bible/characters/{character_id}` updates a character profile using its existing ID. The Story Bible response exposes editable starting profiles separately from their derived scene states.
-- `POST /novels/{id}/continuity/recheck` queues a review of saved prose in manuscript order. The result updates fact provenance and reports conflicts without creating manuscript versions.
-- `GET /preferences` and `PUT /preferences` manage the authenticated owner's workspace settings, or the shared local profile in local-only mode. `GET /preferences/models/{provider}` lists model IDs from a configured provider. Job payloads capture preferences at queue time. Credentials stay on the server.
+- [Architecture](ARCHITECTURE.md)
+- [Configuration](../README.md#configuration)
+- [Security and privacy](SECURITY.md)

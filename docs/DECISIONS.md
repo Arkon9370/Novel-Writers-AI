@@ -1,12 +1,42 @@
-# Decisions
+# Design decisions
 
-- Preserve the LangGraph graph, SQLAlchemy schema, Next.js client and MCP tools. Extend the existing interfaces and retain legacy CLI flags and unversioned HTTP routes.
-- Store queue state and scene versions in SQL. Use one worker per shared-volume application deployment and keep graph checkpoints in SQLite. This supports restart and local validation on modest hardware; distributed scheduling requires another locking and checkpoint architecture.
-- Use LangGraph interrupt IDs for review decisions. Store staged review changes with the job and apply them when that interrupt resumes.
-- Render downloads from current SQL scenes so exports reflect manual edits, restores and completed revisions. The legacy CLI keeps its Markdown output under a per-thread path.
-- Keep MCP tools private and use stdio by default. Use PostgreSQL for structured Story Bible records in the production overlay and retain the existing embedded Chroma index.
-- Keep deterministic writing explicit. OpenAI, Anthropic, Ollama and hybrid routes use configured models and credentials. Report real calls and token usage where providers supply counters.
-- Use a same-origin frontend proxy and project-scoped bearer authorization for shared deployments. Provider credentials remain on backend services.
-- Upgrade Next.js from 16.3.2 to 16.5.0 and refresh the dependency lock to remove the npm findings reported against the original dependencies.
-- Treat a prose or canon change as a continuity dependency boundary. Withdraw facts from affected scenes and their search summaries, preserve their manuscript versions, and expose an explicit recheck that rebuilds facts from saved prose. A conflict stops the replay before it can establish later facts on an unresolved premise.
-- Store operator-safe workspace preferences by owner. Capture them in each API job and keep infrastructure and secrets deployment-managed. Open and close the settings dialog independently of the mounted manuscript.
+This record collects the implementation decisions and rationales already documented for the workspace.
+
+## Table of contents
+
+1. [Application and workflow](#application-and-workflow)
+2. [Storage and worker](#storage-and-worker)
+3. [Provider and access boundaries](#provider-and-access-boundaries)
+4. [Continuity and preferences](#continuity-and-preferences)
+5. [Related documents](#related-documents)
+
+## Application and workflow
+
+| Decision | Rationale or consequence |
+| --- | --- |
+| Extend the LangGraph graph, SQLAlchemy schema, Next.js workspace, and MCP tools | Preserve existing interfaces, legacy CLI flags, and unversioned API compatibility. |
+| Identify approvals by LangGraph interrupt | Apply staged changes to the correct review when it resumes. |
+| Render exports from current SQL scenes | Downloads reflect manual edits, restored versions, and completed revisions. The legacy CLI retains its per-thread Markdown output. |
+| Upgrade Next.js to 16.5.0 and refresh the lockfile | Address findings recorded against the earlier dependencies. |
+
+## Storage and worker
+
+Job control and scene history use SQL. One worker runs per shared application volume, and graph checkpoints remain in SQLite. This topology supports restart and local validation on modest hardware. Distributed job processing would require a different locking and checkpoint design.
+
+Production-oriented Compose stores the structured Story Bible in PostgreSQL and uses the embedded Chroma index. MCP tools are private and use stdio by default.
+
+## Provider and access boundaries
+
+The demo is explicitly deterministic. Real modes use configured providers and credentials. The worker reports provider calls and received token counts when available. Shared mode uses a same-origin frontend proxy and owner-scoped bearer authorization. Provider credentials remain on backend services.
+
+## Continuity and preferences
+
+A prose or canon edit withdraws affected scene facts and search summaries while preserving manuscript versions. Recheck reconstructs facts from saved prose and stops at a confirmed conflict before it establishes later facts.
+
+Workspace preferences belong to an owner or shared local profile. Jobs snapshot those preferences at queue time. Deployment configuration controls infrastructure and secrets. The settings overlay can be opened and closed independently of the mounted editor.
+
+## Related documents
+
+- [Architecture](ARCHITECTURE.md)
+- [Database and recovery](DATABASE.md)
+- [Development plan](DEVELOPMENT_PLAN.md)

@@ -1,29 +1,89 @@
 # Deployment
 
-## Offline and local AI
+Use this guide to choose a local or production-oriented deployment profile, configure its services, and preserve its data.
 
-Run `docker compose --profile demo up --build -d` for SQLite, an API, one worker and a frontend. Chroma and the Story Bible share the application volume. MCP tools run privately over stdio. API port 8000 and browser port 3000 bind to loopback.
+## Table of contents
 
-For the local profile, set `NOVEL_LLM_MODE=local`, an installed `OLLAMA_MODEL`, and a reachable `OLLAMA_BASE_URL` in `.env`, then run `docker compose --profile local up --build -d`. The container default is `http://host.docker.internal:11434`. Check host reachability and resource limits with your WSL network configuration.
+1. [Offline demo](#offline-demo)
+2. [Local Ollama](#local-ollama)
+3. [Configuration and precedence](#configuration-and-precedence)
+4. [Production-oriented setup](#production-oriented-setup)
+5. [Storage and recovery](#storage-and-recovery)
+6. [Verification scope](#verification-scope)
+7. [Related documents](#related-documents)
+
+## Offline demo
+
+The `demo` profile starts the API, one external worker, and the frontend. It uses SQLite and stdio MCP tools. The frontend and API publish loopback ports. Chroma, the Story Bible, and checkpoints use the shared application volume.
+
+```bash
+docker compose --profile demo up --build -d
+docker compose --profile demo ps
+docker compose --profile demo logs
+docker compose --profile demo down
+```
+
+For a non-container demo, the [README](../README.md#running-the-application) starts the API with its embedded worker.
+
+## Local Ollama
+
+Install the model on a reachable Ollama service. Set `NOVEL_LLM_MODE=local`, the model ID in `OLLAMA_MODEL`, and the reachable address in `OLLAMA_BASE_URL`. Use the Compose `local` profile to start the services.
+
+```bash
+docker compose --profile local up --build -d
+```
+
+The base Compose worker defaults to the host gateway for Ollama. Check which host address is reachable from the worker, especially with WSL or Docker Desktop. For non-container development, Ollama defaults to loopback. [Ollama](https://ollama.com)
+
+## Configuration and precedence
+
+| Layer | Effect |
+| --- | --- |
+| `config.yaml` or `NOVEL_CONFIG` | Supplies server routes and application defaults. |
+| Process environment and `.env` | Select deployment mode, storage, credentials, and infrastructure. Process values take precedence over values loaded from `.env`. |
+| Workspace settings | Apply to the current owner or local profile. For API jobs, explicit workspace provider selections override server mode, while **Server default** follows the deployment. Each job takes a snapshot when queued. |
+| Hybrid routing | A workspace hybrid selection supplies role-specific provider and optional model choices. Server-configured hybrid mode reads `llm.providers` and `llm.routing`. Each active route needs a real provider. |
+
+See the [environment reference](../README.md#configuration) for names and defaults.
 
 ## Production-oriented setup
 
-Use a dedicated Compose project name and storage volume when changing environment modes. Set `NOVEL_AUTH_SECRET`, `NOVEL_POSTGRES_PASSWORD` and `DATABASE_URL` in a protected `.env`. The database URL should target service `postgres` and contain the URL-encoded password. Set the selected provider mode, model and credentials. Set `NOVEL_MAX_MODEL_REQUESTS` and `NOVEL_MAX_MODEL_TOKENS` to suitable job budgets.
+1. Choose a separate Compose project name and volume. In a protected environment file, set `NOVEL_AUTH_SECRET`, `NOVEL_POSTGRES_PASSWORD`, and `DATABASE_URL`. Use the Compose PostgreSQL service hostname and URL-encode the password in the DSN. Choose the model provider and configure its required values. Set appropriate request and token limits.
+2. Validate the configuration before starting containers.
 
-```bash
-docker compose -p novel-production -f docker-compose.yml -f docker/compose.production.yml --profile production config --quiet
-docker compose -p novel-production -f docker-compose.yml -f docker/compose.production.yml --profile production up --build -d
-docker compose -p novel-production -f docker-compose.yml -f docker/compose.production.yml --profile production ps
-```
+   ```bash
+   docker compose -p novel-production -f docker-compose.yml -f docker/compose.production.yml \
+     --profile production config --quiet
+   docker compose -p novel-production -f docker-compose.yml -f docker/compose.production.yml \
+     --profile production up --build -d
+   docker compose -p novel-production -f docker-compose.yml -f docker/compose.production.yml \
+     --profile production ps
+   ```
 
-The `cloud` profile can use the same overlay with a configured hosted model. PostgreSQL and Redis have no host port mappings. Expose the frontend through a trusted HTTPS reverse proxy to `127.0.0.1:3000`. Forward the authorization header, disable proxy buffering for SSE, set a request-body limit around the supported 10 MiB upload envelope, and rate limit generation and upload routes.
+3. For shared access, place the frontend behind a trusted HTTPS reverse proxy. Forward authorization, allow streaming without buffering, and set request size and rate controls for upload and generation routes. PostgreSQL and Redis stay on the private container network.
+4. Provision owner credentials from a trusted machine with access to the configured database and signing secret. The token command returns a 24-hour credential. Share it privately.
 
-Provision owner tokens using `novelwriter token USER_EMAIL` from a trusted machine with the database and authentication environment configured, or run `python main.py token USER_EMAIL` inside the API container. The token command prints a 24-hour bearer credential. Deliver it through a private channel.
+   ```bash
+   uv run --locked novelwriter token USER_EMAIL
+   ```
+
+The `cloud` profile can use the production overlay with an authorized hosted provider. Hosted deployment and live cloud validation are **To be confirmed**.
 
 ## Storage and recovery
 
-Pause generation and stop API and worker writes before taking a filesystem snapshot of the application volume. For PostgreSQL use `pg_dump --format=custom` and keep the dump with the volume backup, the matching application version and the configuration. Restore into a fresh isolated environment, restore the application volume, then apply Alembic migrations and verify API readiness plus a manuscript export. Encrypt backups and test restoration before public deployment.
+1. Pause generation and stop API and worker writes before taking a filesystem snapshot of application data.
+2. Save the application volume, the matching application version, and protected configuration. If using PostgreSQL, also make a `pg_dump --format=custom` archive. Encrypt backups according to the deployment's retention policy.
+3. Restore into an isolated environment, apply migrations, confirm readiness, and verify a manuscript export before making it available.
 
-`docker compose logs` exposes container logs. Configure the host log driver for retention and rotation. Restarting the worker on the same volume resumes unfinished SQL jobs. `docker compose down` preserves named volumes. Adding `--volumes` permanently removes those volumes and their project data.
+Restarting the worker on the same volume can resume unfinished jobs. `docker compose down` preserves named volumes. Adding `--volumes` removes those volumes and their data.
 
-Docker configuration validation is recorded in [TEST_REPORT.md](TEST_REPORT.md). Hosted HTTPS and recovery drills require deployment infrastructure.
+## Verification scope
+
+Demo and production Compose configurations passed parsing in the audit. A fresh image build, hosted HTTPS validation, and a restore drill remain **To be confirmed**. Native macOS and Windows Docker Desktop installation were also outside the tested environment. [Test and deployment report](TEST_REPORT.md)
+
+## Related documents
+
+- [README and setup](../README.md)
+- [Database and recovery](DATABASE.md)
+- [Security and privacy](SECURITY.md)
+- [Troubleshooting](TROUBLESHOOTING.md)
