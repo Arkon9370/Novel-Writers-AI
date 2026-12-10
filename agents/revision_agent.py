@@ -8,9 +8,12 @@ revision plan scoped to the affected scene(s) only.
 from __future__ import annotations
 from models.state import NovelState
 from models.novel import RevisionPlan
+from utils.metrics import execution_counters
 
 
 def run_revision_agent(state: NovelState) -> NovelState:
+    if counters := execution_counters.get():
+        counters.revision_count += 1
     draft = state["draft"]
     findings = [f for r in state.get("critic_results", []) for f in r.findings]
 

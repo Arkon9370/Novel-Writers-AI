@@ -1,0 +1,229 @@
+{
+  "results": [
+    {
+      "task_id": "basic_fantasy",
+      "category": "novel_generation",
+      "description": "Simple novel generation, no reference documents",
+      "agent": {
+        "task_id": "basic_fantasy",
+        "task_success": true,
+        "tool_calls_attempted": 0,
+        "tool_calls_succeeded": 0,
+        "agent_failures": [],
+        "total_latency_seconds": 1.4722468852996826,
+        "node_count": 42
+      },
+      "novel": {
+        "task_id": "basic_fantasy",
+        "chapters_generated": 3,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.900000000000001,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "basic_fantasy",
+        "generation_time_seconds": 1.4722468852996826,
+        "llm_calls": 29,
+        "revision_count": 0,
+        "checkpoint_recovered": null
+      },
+      "error": null
+    },
+    {
+      "task_id": "basic_scifi",
+      "category": "novel_generation",
+      "description": "Different genre, tests genre-adaptive story architecture",
+      "agent": {
+        "task_id": "basic_scifi",
+        "task_success": true,
+        "tool_calls_attempted": 0,
+        "tool_calls_succeeded": 0,
+        "agent_failures": [],
+        "total_latency_seconds": 0.7893710136413574,
+        "node_count": 42
+      },
+      "novel": {
+        "task_id": "basic_scifi",
+        "chapters_generated": 3,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.900000000000001,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "basic_scifi",
+        "generation_time_seconds": 0.7893710136413574,
+        "llm_calls": 29,
+        "revision_count": 0,
+        "checkpoint_recovered": null
+      },
+      "error": null
+    },
+    {
+      "task_id": "with_reference_docs",
+      "category": "reference_document",
+      "description": "Novel generation with an ingested worldbuilding reference document, checks the Research Agent retrieves and cites it",
+      "agent": {
+        "task_id": "with_reference_docs",
+        "task_success": true,
+        "tool_calls_attempted": 2,
+        "tool_calls_succeeded": 2,
+        "agent_failures": [],
+        "total_latency_seconds": 2.598964214324951,
+        "node_count": 31
+      },
+      "novel": {
+        "task_id": "with_reference_docs",
+        "chapters_generated": 2,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.9,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "with_reference_docs",
+        "generation_time_seconds": 2.598964214324951,
+        "llm_calls": 21,
+        "revision_count": 0,
+        "checkpoint_recovered": null
+      },
+      "error": null
+    },
+    {
+      "task_id": "revision_workflow",
+      "category": "revision",
+      "description": "Generate then submit feedback targeting one chapter, checks selective regeneration and that untouched chapters are unchanged",
+      "agent": {
+        "task_id": "revision_workflow",
+        "task_success": true,
+        "tool_calls_attempted": 0,
+        "tool_calls_succeeded": 0,
+        "agent_failures": [],
+        "total_latency_seconds": 0.82497239112854,
+        "node_count": 42
+      },
+      "novel": {
+        "task_id": "revision_workflow",
+        "chapters_generated": 3,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.900000000000001,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "revision_workflow",
+        "generation_time_seconds": 0.82497239112854,
+        "llm_calls": 38,
+        "revision_count": 0,
+        "checkpoint_recovered": null
+      },
+      "error": null
+    },
+    {
+      "task_id": "continuity_stress",
+      "category": "continuity",
+      "description": "Longer chapter count to stress-test character-state persistence across many chapters",
+      "agent": {
+        "task_id": "continuity_stress",
+        "task_success": true,
+        "tool_calls_attempted": 0,
+        "tool_calls_succeeded": 0,
+        "agent_failures": [],
+        "total_latency_seconds": 1.4537980556488037,
+        "node_count": 64
+      },
+      "novel": {
+        "task_id": "continuity_stress",
+        "chapters_generated": 5,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.9,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "continuity_stress",
+        "generation_time_seconds": 1.4537980556488037,
+        "llm_calls": 45,
+        "revision_count": 0,
+        "checkpoint_recovered": null
+      },
+      "error": null
+    },
+    {
+      "task_id": "checkpoint_recovery",
+      "category": "resilience",
+      "description": "Simulates a crash mid-generation and measures whether resume completes without restarting from scratch",
+      "agent": {
+        "task_id": "checkpoint_recovery",
+        "task_success": true,
+        "tool_calls_attempted": 0,
+        "tool_calls_succeeded": 0,
+        "agent_failures": [],
+        "total_latency_seconds": 0.7045316696166992,
+        "node_count": 42
+      },
+      "novel": {
+        "task_id": "checkpoint_recovery",
+        "chapters_generated": 3,
+        "avg_plot_coherence": 8.5,
+        "avg_character_consistency": 8.7,
+        "avg_continuity": 9.0,
+        "avg_pacing": 8.2,
+        "avg_dialogue": 7.900000000000001,
+        "avg_style_adherence": 8.4,
+        "avg_factuality": 9.0,
+        "avg_originality": 8.0,
+        "avg_overall": 8.4,
+        "human_preference": null
+      },
+      "system": {
+        "task_id": "checkpoint_recovery",
+        "generation_time_seconds": 0.7045316696166992,
+        "llm_calls": 29,
+        "revision_count": 0,
+        "checkpoint_recovered": true
+      },
+      "error": null
+    }
+  ],
+  "mode": "demo",
+  "models": {
+    "planning": "MockProvider",
+    "writing": "MockProvider",
+    "criticism": "MockProvider",
+    "classification": "MockProvider"
+  },
+  "dataset_sha256": "ebe19cb22f859c5c8f538de2d5a1445471c852a29ab17bff8e21b281166556f4",
+  "executed_at": "2026-12-04T12:43:45.278162+00:00"
+}

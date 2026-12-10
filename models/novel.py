@@ -32,11 +32,14 @@ class NovelSpecification(BaseModel):
     tense: Tense = Tense.past
     themes: list[str] = Field(default_factory=list)
     setting: Optional[str] = None
+    writing_language: str = "English"
+    scenes_per_chapter: int = Field(default=1, ge=1, le=12)
     chapter_count: int = Field(default=10, ge=1, le=100)
-    target_word_count: int = Field(default=40000, ge=1000)
+    target_word_count: int = Field(default=40000, ge=1, le=1_000_000)
     ending_type: str = "resolved"
     style_constraints: list[str] = Field(default_factory=list)
     content_constraints: list[str] = Field(default_factory=list)
+    research_queries: list[str] = Field(default_factory=list, max_length=5)
     reference_document_ids: list[str] = Field(default_factory=list)
     raw_prompt: str = ""
 
@@ -86,12 +89,21 @@ class Character(BaseModel):
     known_facts: list[str] = Field(default_factory=list)
 
 
+class WorldProfile(BaseModel):
+    locations: dict[str, str] = Field(default_factory=dict)
+    factions: dict[str, str] = Field(default_factory=dict)
+    rules: dict[str, str] = Field(default_factory=dict)
+    history: list[str] = Field(default_factory=list)
+
+
 class ResearchItem(BaseModel):
     claim: str
     source: str
     url: Optional[str] = None
     document_id: Optional[str] = None
     page: Optional[int] = None
+    query: str | None = None
+    retrieved_at: str | None = None
     confidence: float = Field(default=0.5, ge=0.0, le=1.0)
     kind: str = "retrieved"  # "retrieved" | "generated_interpretation" | "uncertain"
 
@@ -117,6 +129,7 @@ class SceneOutput(BaseModel):
     unresolved_threads: list[str] = Field(default_factory=list)
     continuity_notes: list[str] = Field(default_factory=list)
     word_count: int = 0
+    quality_overall: float = Field(default=0, ge=0, le=10)
 
 
 class Finding(BaseModel):
@@ -136,15 +149,15 @@ class CriticResult(BaseModel):
 
 
 class QualityScore(BaseModel):
-    plot_coherence: float = 0
-    character_consistency: float = 0
-    continuity: float = 0
-    pacing: float = 0
-    dialogue: float = 0
-    style_adherence: float = 0
-    factuality: float = 0
-    originality: float = 0
-    overall: float = 0
+    plot_coherence: float = Field(default=0, ge=0, le=10)
+    character_consistency: float = Field(default=0, ge=0, le=10)
+    continuity: float = Field(default=0, ge=0, le=10)
+    pacing: float = Field(default=0, ge=0, le=10)
+    dialogue: float = Field(default=0, ge=0, le=10)
+    style_adherence: float = Field(default=0, ge=0, le=10)
+    factuality: float = Field(default=0, ge=0, le=10)
+    originality: float = Field(default=0, ge=0, le=10)
+    overall: float = Field(default=0, ge=0, le=10)
 
     def below_threshold(self, thresholds: dict[str, float]) -> bool:
         for field, min_val in thresholds.items():

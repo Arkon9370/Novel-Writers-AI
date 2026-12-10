@@ -13,3 +13,16 @@ output/
 novel-writer-*.zip
 apps/frontend/node_modules/
 apps/frontend/.next/
+.venv/
+.ruff_cache/
+.coverage*
+data/
+.env.*
+*.sqlite*
+*.db-*
+evaluation/runs/
+apps/frontend/.playwright/
+apps/frontend/playwright-report/
+apps/frontend/test-results/
+locks/
+references/

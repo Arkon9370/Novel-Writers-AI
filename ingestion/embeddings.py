@@ -53,7 +53,8 @@ class HashingEmbeddingFunction:
         return self.__call__(input)
 
     # -- chromadb EmbeddingFunction protocol requirements --
-    def name(self) -> str:
+    @staticmethod
+    def name() -> str:
         return "hashing_embedding"
 
     def get_config(self) -> dict:

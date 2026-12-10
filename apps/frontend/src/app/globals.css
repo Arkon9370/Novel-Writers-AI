@@ -1,18 +1,103 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0a0a0a;
-  --foreground: #ededed;
+  color-scheme: light;
+  --paper: #f6f4ee;
+  --sheet: #fffdf8;
+  --ink: #242722;
+  --muted: #5d665d;
+  --line: #d7d9cf;
+  --accent: #23594b;
+  --accent-text: #fffdf8;
+  --tint: #e2ece4;
+}
+:root.dark {
+  color-scheme: dark;
+  --paper: #171b19;
+  --sheet: #202521;
+  --ink: #eef2eb;
+  --muted: #a8b5ac;
+  --line: #3b4841;
+  --accent: #b3debd;
+  --accent-text: #13281b;
+  --tint: #293a32;
+}
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 system-ui, sans-serif; }
+h1, h2 { font-family: Georgia, serif; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 4.4vw, 4rem); letter-spacing: -.045em; font-weight: 500; }
+h2 { font-size: 1.65rem; margin-bottom: .5rem; }
+h3 { font-weight: 650; }
+button, input, select, textarea { font: inherit; }
+button, select { cursor: pointer; border: 1px solid var(--line); border-radius: 7px; padding: .5rem .85rem; background: var(--sheet); }
+button:disabled { cursor: default; opacity: .55; }
+button:not(:disabled):hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+button.quiet { background: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+input:not([type="checkbox"]), textarea { width: 100%; border: 1px solid var(--line); border-radius: 7px; background: var(--sheet); padding: .65rem .8rem; }
+textarea { display: block; resize: vertical; }
+label { display: grid; gap: .35rem; }
+.topbar, .novel-heading, .section-heading, .job { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.topbar { padding: .85rem clamp(1rem, 4vw, 4rem); border-bottom: 1px solid var(--line); }
+.top-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+button.wordmark { padding: .15rem 0; background: none; border: 0; font: 650 1.25rem Georgia, serif; }
+.mode { color: var(--accent); padding: .2rem .55rem; background: var(--tint); border-radius: 5px; font-size: .8rem; }
+.library, .workspace { width: min(100% - 2rem, 1240px); margin: 3rem auto; }
+.library { max-width: 960px; }
+.library.narrow { max-width: 460px; }
+.search-label { max-width: 375px; margin: 1.5rem 0; }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; }
+.project, .creation, .desk-document { background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; padding: clamp(1rem, 3vw, 2rem); }
+.project { border-top: 4px solid var(--accent); }
+.project-link, .scene-link { display: flex; width: 100%; justify-content: space-between; gap: .5rem; text-align: left; }
+.project-link { margin: 1rem 0; }
+.project-link small, .scene-link span, .muted, .activity small { color: var(--muted); }
+.form-stack { display: grid; gap: 1rem; margin-top: 1rem; }
+.form-stack button { justify-self: start; }
+.creation { max-width: 670px; }
+.three-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: .75rem; }
+fieldset { display: flex; flex-wrap: wrap; gap: .75rem; }
+legend { padding-bottom: .45rem; }
+.check { display: flex; align-items: center; gap: .3rem; text-transform: capitalize; }
+.novel-heading { margin-bottom: 1rem; }
+.job, .notice { background: var(--tint); border-radius: 8px; padding: .75rem 1rem; margin: .75rem 0; }
+.job strong { text-transform: capitalize; }
+.alert { background: var(--sheet); border: 1px solid #bc695a; margin: 1rem auto; padding: .85rem; max-width: 60rem; border-radius: 8px; }
+.tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.25rem 0; }
+.tabs button[aria-current], .scene-link[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); }
+.desk { display: grid; grid-template-columns: minmax(180px, 235px) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.chapter-nav, .chapter-group { display: grid; gap: .5rem; }
+.chapter-group { padding: .55rem 0; }
+.chapter-group h3 { font-size: .9rem; }
+.scene-link { font-size: .85rem; }
+.desk-document { min-height: 380px; }
+.prose-editor { min-height: 315px; font: 1.08rem/1.85 Georgia, serif; }
+.prose-preview { white-space: pre-wrap; }
+.empty { padding: 2rem 0; }
+.activity { list-style: none; padding: 0; }
+.activity li { display: flex; justify-content: space-between; text-transform: capitalize; padding: .55rem 0; border-bottom: 1px solid var(--line); }
+@media (max-width: 700px) {
+  .desk { grid-template-columns: 1fr; }
+  .chapter-nav { max-height: 15rem; overflow: auto; }
+  .workspace, .library { margin: 1.5rem auto; }
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+.version-diff { display: grid; gap: .25rem; white-space: pre-wrap; margin: .5rem 0; }
+.version-diff del { border-left: 2px solid #b26858; padding-left: .6rem; }
+.version-diff ins { border-left: 2px solid var(--accent); padding-left: .6rem; }
+
+.settings-dialog { width: min(44rem, calc(100% - 2rem)); max-height: min(85vh, 52rem); margin: auto; padding: clamp(1rem, 3vw, 2rem); overflow: auto; color: var(--ink); background: var(--sheet); border: 1px solid var(--line); border-radius: 12px; }
+.settings-dialog::backdrop { background: rgb(17 25 21 / 58%); }
+.settings-dialog footer { border-top: 1px solid var(--line); padding-top: 1rem; }
+.settings-dialog footer small { flex: 1 1 15rem; }
+.settings-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem; }
+.settings-dialog .routes, .bible-entries { display: grid; gap: .75rem; }
+.bible-edit, .continuity-review { border: 1px solid var(--line); padding: 1rem; border-radius: 8px; }
+.continuity-review { background: var(--tint); }
+.continuity-review ul { padding-inline-start: 1.25rem; list-style: disc; }
+.bible-entry { display: grid; grid-template-columns: minmax(8rem, 1fr) minmax(12rem, 2fr) auto; align-items: end; gap: .5rem; }
+@media (max-width: 650px) {
+  .bible-entry { grid-template-columns: 1fr; }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-}
+.theme-toggle { display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; padding: 0; font-size: 1.25rem; line-height: 1; }

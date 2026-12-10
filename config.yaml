@@ -29,6 +29,13 @@ quality_thresholds:
   overall: 7.0
   continuity: 7.0
 
+ingestion:
+  chunk_size: 800
+  overlap: 100
+
+evaluation:
+  exact_overlap_words: 12
+
 vector_store:
   kind: chroma              # "chroma" | future: qdrant/pinecone/weaviate
   persist_directory: "./vector_store"

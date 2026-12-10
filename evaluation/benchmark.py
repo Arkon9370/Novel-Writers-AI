@@ -11,11 +11,15 @@ estimate.
 """
 from __future__ import annotations
 import json
+import hashlib
+from datetime import datetime, timezone
 import time
 import uuid
 from pathlib import Path
 
 from models.state import new_state
+from llm.router import execution_mode, get_provider
+from utils.metrics import ExecutionCounters, execution_counters
 from graph.workflow import build_compiled_graph
 from graph.checkpoints import get_checkpointer
 from graph.regeneration import apply_feedback
@@ -43,12 +47,20 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
 
     agent_failures: list[str] = []
     node_count = 0
-    tool_calls_attempted = 0
-    tool_calls_succeeded = 0
     quality_scores = []
-    revision_count = 0
     checkpoint_recovered = None
     final_state = None
+    counters = ExecutionCounters()
+    token = execution_counters.set(counters)
+
+    def observe(event):
+        nonlocal node_count
+        node = next(iter(event))
+        node_count += 1
+        node_state = event[node]
+        if node == "quality_judge" and node_state.get("quality_score"):
+            quality_scores.append(node_state["quality_score"])
+        return node
 
     try:
         with get_checkpointer() as checkpointer:
@@ -77,15 +89,16 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
             crash_after = task.get("simulate_crash_after_node")
             if crash_after:
                 for event in pipeline.stream(state, config=config):
-                    node_count += 1
-                    if list(event.keys())[0] == crash_after:
+                    if observe(event) == crash_after:
                         break
                 # fresh checkpointer instance simulates a new process resuming
                 with get_checkpointer() as checkpointer2:
                     pipeline2 = build_compiled_graph(checkpointer=checkpointer2)
                     snapshot_before = pipeline2.get_state(config)
                     chapters_before = len(snapshot_before.values.get("completed_scenes", {}))
-                    final_state = pipeline2.invoke(None, config=config)
+                    for event in pipeline2.stream(None, config=config):
+                        observe(event)
+                    final_state = pipeline2.get_state(config).values
                     chapters_after = len(final_state.get("completed_scenes", {}))
                     checkpoint_recovered = (
                         final_state.get("workflow_status") == "done"
@@ -93,24 +106,9 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
                     )
             else:
                 for event in pipeline.stream(state, config=config):
-                    node_count += 1
-                    node = list(event.keys())[0]
-                    node_state = event[node]
-                    if node == "quality_judge" and node_state.get("quality_score"):
-                        quality_scores.append(node_state["quality_score"])
-                        tool_calls_attempted += 1
-                        tool_calls_succeeded += 1
+                    observe(event)
                 final_state = pipeline.get_state(config).values
-                revision_count = final_state.get("revision_count", 0)
 
-            # revision-workflow tasks: submit feedback and measure selective regeneration.
-            # NOTE: with MockProvider, regenerated prose is a deterministic template
-            # keyed only by chapter number -- it does not vary with the feedback text,
-            # so "did the prose change" isn't a meaningful signal here (it would be
-            # with a real LLM). What IS meaningful and provider-independent: did the
-            # Feedback Analyzer target the right chapter(s), and did chapters outside
-            # that scope come back completely untouched (Rule: never regenerate
-            # unaffected chapters).
             if task.get("feedback"):
                 before_scenes = dict(final_state.get("completed_scenes", {}))
                 updated = apply_feedback(final_state, task["feedback"])
@@ -142,14 +140,16 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
         elapsed = time.time() - start
         return BenchmarkResult(
             task_id=task_id, category=task["category"], description=task["description"],
-            agent=AgentMetrics(task_id=task_id, task_success=False, agent_failures=[str(exc)],
+            agent=AgentMetrics(task_id=task_id, task_success=False, agent_failures=[type(exc).__name__],
                                 total_latency_seconds=elapsed, node_count=node_count),
             system=SystemMetrics(task_id=task_id, generation_time_seconds=elapsed),
-            error=str(exc),
+            error=type(exc).__name__,
         )
+    finally:
+        execution_counters.reset(token)
 
     elapsed = time.time() - start
-    chapters_generated = len(final_state.get("completed_scenes", {}))
+    chapters_generated = len({key.split(".")[0] for key in final_state.get("completed_scenes", {})})
 
     novel_metrics = None
     if quality_scores:
@@ -161,13 +161,13 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
         task_id=task_id, category=task["category"], description=task["description"],
         agent=AgentMetrics(
             task_id=task_id, task_success=task_success,
-            tool_calls_attempted=tool_calls_attempted, tool_calls_succeeded=tool_calls_succeeded,
+            tool_calls_attempted=counters.tool_calls_attempted, tool_calls_succeeded=counters.tool_calls_succeeded,
             agent_failures=agent_failures, total_latency_seconds=elapsed, node_count=node_count,
         ),
         novel=novel_metrics,
         system=SystemMetrics(
             task_id=task_id, generation_time_seconds=elapsed,
-            llm_calls=node_count, revision_count=revision_count,
+            llm_calls=counters.llm_calls, revision_count=counters.revision_count,
             checkpoint_recovered=checkpoint_recovered,
         ),
     )
@@ -178,4 +178,10 @@ def run_benchmark(task_ids: list[str] | None = None) -> BenchmarkReport:
     if task_ids:
         tasks = [t for t in tasks if t["id"] in task_ids]
     results = [run_task(t) for t in tasks]
-    return BenchmarkReport(results=results)
+    selected = {}
+    for role in ("planning", "writing", "criticism", "classification"):
+        provider = get_provider(role)
+        selected[role] = getattr(provider, "model", type(provider).__name__)
+    return BenchmarkReport(results=results, mode=execution_mode(), models=selected,
+                           dataset_sha256=hashlib.sha256(_DATASET_PATH.read_bytes()).hexdigest(),
+                           executed_at=datetime.now(timezone.utc).isoformat())

@@ -1,26 +1,16 @@
 # syntax=docker/dockerfile:1
-# Single image for all four MCP servers -- the code is identical, only
-# the module invoked at runtime differs (see docker-compose.yml's
-# `command:` override per service). Avoids maintaining four near-
-# identical Dockerfiles for four thin FastMCP-style entry points.
-FROM python:3.12-slim AS base
+# Compose runs MCP servers as private stdio children of the worker.
+# This image is available for an isolated streamable HTTP deployment.
+FROM python:3.12-slim
 
 WORKDIR /app
+ENV PATH="/app/.venv/bin:$PATH" UV_NO_DEV=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1
+COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /usr/local/bin/uv
+COPY pyproject.toml uv.lock requirements.txt /app/
+RUN uv sync --locked --no-install-project
+COPY . /app
 
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libpq-dev gcc \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
-
-COPY . .
-
-RUN useradd --create-home --uid 1000 appuser \
-    && mkdir -p /app/output /app/vector_store /app/story_bible \
-    && chown -R appuser:appuser /app
+RUN useradd --create-home --uid 1000 appuser     && mkdir -p /data     && chown appuser:appuser /data
 USER appuser
 
-# Default to the knowledge server; docker-compose.yml overrides `command:`
-# for the other three services using this same image.
 CMD ["python", "-m", "mcp_servers.knowledge_server.server"]

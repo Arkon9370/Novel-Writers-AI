@@ -19,16 +19,28 @@ from pathlib import Path
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 from config.settings import CONFIG
+from models import novel
+from pydantic import BaseModel
+from enum import Enum
 
-_ALLOWED_MODULES = True  # trusted, first-party checkpoint data only
+_ALLOWED_MODELS = [
+    (model.__module__, model.__name__)
+    for model in vars(novel).values()
+    if isinstance(model, type) and model.__module__ == novel.__name__
+    and issubclass(model, (BaseModel, Enum))
+]
+
+
+def checkpoint_path() -> Path:
+    return Path(CONFIG.get("checkpointing", {}).get("sqlite_path", "./checkpoints.sqlite")).resolve()
 
 
 @contextmanager
 def get_checkpointer():
-    path = Path(CONFIG.get("checkpointing", {}).get("sqlite_path", "./checkpoints.sqlite"))
+    path = checkpoint_path()
     path.parent.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(path), check_same_thread=False)
-    serde = JsonPlusSerializer(allowed_msgpack_modules=_ALLOWED_MODULES)
+    serde = JsonPlusSerializer(allowed_msgpack_modules=_ALLOWED_MODELS)
     saver = SqliteSaver(conn, serde=serde)
     saver.setup()
     try:

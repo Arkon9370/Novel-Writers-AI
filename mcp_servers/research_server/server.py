@@ -17,17 +17,23 @@ Run standalone:  python -m mcp_servers.research_server.server
 """
 from __future__ import annotations
 from mcp.server.mcpserver import MCPServer
+import os
 
 mcp = MCPServer("research-server")
 
 
 def _search(query: str, max_results: int, timelimit: str | None = None) -> str:
+    if os.environ.get("NOVEL_WEB_RESEARCH", "0") != "1":
+        return "[Web search failed: external research is disabled]"
+    if not query.strip() or len(query) > 1000:
+        return "[Web search failed: invalid query]"
+    max_results = max(1, min(max_results, 10))
     try:
         from ddgs import DDGS
         with DDGS() as ddgs:
             raw = list(ddgs.text(query, max_results=max_results, timelimit=timelimit))
-    except Exception as exc:
-        return f"[Web search failed: {exc}]"
+    except Exception:
+        return "[Web search failed: the provider is unavailable]"
 
     if not raw:
         return "[No web results found]"

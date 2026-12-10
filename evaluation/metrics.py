@@ -73,6 +73,10 @@ class BenchmarkResult(BaseModel):
 
 class BenchmarkReport(BaseModel):
     results: list[BenchmarkResult]
+    mode: str = "unknown"
+    models: dict[str, str] = Field(default_factory=dict)
+    dataset_sha256: str = ""
+    executed_at: str = ""
 
     @property
     def task_success_rate(self) -> float:

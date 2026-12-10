@@ -8,6 +8,7 @@ that's memory/sql_store.py.
 """
 from __future__ import annotations
 import json
+import os
 import time
 from functools import lru_cache
 
@@ -21,12 +22,15 @@ _CACHE_TTL_SECONDS = 60 * 60 * 6  # 6 hours, for research cache freshness (Secti
 
 @lru_cache(maxsize=None)
 def get_redis() -> redis.Redis:
+    if url := os.environ.get("REDIS_URL"):
+        return redis.Redis.from_url(url, decode_responses=True, socket_timeout=2)
     cfg = CONFIG.get("redis", {})
     return redis.Redis(
         host=cfg.get("host", "localhost"),
         port=cfg.get("port", 6379),
         db=cfg.get("db", 0),
         decode_responses=True,
+        socket_timeout=2,
     )
 
 

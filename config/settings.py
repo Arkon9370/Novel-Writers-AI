@@ -1,22 +1,31 @@
 from __future__ import annotations
+
 import os
-import yaml
 from pathlib import Path
 
+from dotenv import load_dotenv
+import yaml
 
-def load_config(path: str = "config.yaml") -> dict:
-    cfg_path = Path(path)
-    if not cfg_path.exists():
-        cfg_path = Path(__file__).parent.parent / "config.yaml"
-    with open(cfg_path, "r") as f:
-        cfg = yaml.safe_load(f)
+ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(ROOT / ".env")
 
-    # env overrides for provider selection, e.g. NOVEL_LLM_MODE=ollama|mock
-    mode = os.environ.get("NOVEL_LLM_MODE")
-    if mode:
-        for prov in cfg.get("llm", {}).get("providers", {}).values():
-            pass  # explicit provider kinds win; mode is only a documented convention here
-    return cfg
+
+def load_config(path: str | Path | None = None) -> dict:
+    explicit = path or os.environ.get("NOVEL_CONFIG")
+    config_path = Path(explicit) if explicit else ROOT / "config.yaml"
+    with config_path.open(encoding="utf-8") as handle:
+        config = yaml.safe_load(handle)
+    if not isinstance(config, dict):
+        raise ValueError("Novel Writer configuration must be a YAML mapping.")
+    if directory := os.environ.get("NOVEL_DATA_DIR"):
+        data = Path(directory).expanduser().resolve()
+        data.mkdir(parents=True, exist_ok=True)
+        config.setdefault("database", {})["url"] = f"sqlite:///{data / 'novel_writer.db'}"
+        config.setdefault("checkpointing", {})["sqlite_path"] = str(data / "checkpoints.sqlite")
+        config.setdefault("story_bible", {})["storage_dir"] = str(data / "story_bible")
+        config.setdefault("vector_store", {})["persist_directory"] = str(data / "vector_store")
+        config.setdefault("export", {})["output_dir"] = str(data / "output")
+    return config
 
 
 CONFIG = load_config()

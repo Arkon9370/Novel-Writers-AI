@@ -1,0 +1,20 @@
+services:
+  api:
+    environment:
+      NOVEL_AUTH_SECRET: ${NOVEL_AUTH_SECRET:?Set a random workspace secret}
+      DATABASE_URL: ${DATABASE_URL:?Set the production PostgreSQL URL}
+      NOVEL_BIBLE_STORE: sql
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  worker:
+    environment:
+      NOVEL_AUTH_SECRET: ${NOVEL_AUTH_SECRET:?Set a random workspace secret}
+      NOVEL_LLM_MODE: ${NOVEL_LLM_MODE:?Choose an execution mode}
+      DATABASE_URL: ${DATABASE_URL:?Set the production PostgreSQL URL}
+      NOVEL_BIBLE_STORE: sql
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}

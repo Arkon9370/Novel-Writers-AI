@@ -12,7 +12,8 @@ import json
 from mcp.server.mcpserver import MCPServer
 
 from memory.factory import get_story_bible
-from models.novel import Character
+from models.novel import Character, SceneOutput
+from pydantic import TypeAdapter
 
 mcp = MCPServer("story-server")
 
@@ -40,7 +41,7 @@ def update_character(novel_id: str, name: str, updates_json: str) -> str:
         updates = json.loads(updates_json)
     except json.JSONDecodeError as exc:
         return f"Invalid updates_json: {exc}"
-    updated = char.model_copy(update=updates)
+    updated = Character.model_validate({**char.model_dump(), **updates, "name": name, "id": char.id})
     bible.upsert_character(updated)
     return f"Updated {name}: {list(updates.keys())}"
 
@@ -48,9 +49,10 @@ def update_character(novel_id: str, name: str, updates_json: str) -> str:
 @mcp.tool()
 def get_location(novel_id: str, name: str) -> str:
     """Return world-rule/location info matching this name, if recorded."""
-    rules = get_story_bible(novel_id).get_world_rules()
-    if name in rules:
-        return rules[name]
+    bible = get_story_bible(novel_id).snapshot()
+    location = bible["locations"].get(name) or bible["world_rules"].get(name)
+    if location:
+        return location
     return f"No recorded location/world-rule entry for '{name}'."
 
 
@@ -70,7 +72,7 @@ def get_plot_threads(novel_id: str, only_open: bool = True) -> str:
     if only_open:
         threads = bible.get_open_plot_threads()
     else:
-        threads = [t["thread"] for t in bible._data["plot_threads"]]
+        threads = [t["thread"] for t in bible.snapshot()["plot_threads"]]
     return "\n".join(threads) if threads else "No plot threads recorded."
 
 
@@ -89,13 +91,10 @@ def save_scene(novel_id: str, chapter: int, scene: int, prose: str, new_events_j
     """
     bible = get_story_bible(novel_id)
     try:
-        events = json.loads(new_events_json)
-    except json.JSONDecodeError as exc:
+        events = TypeAdapter(list[str]).validate_json(new_events_json)
+    except ValueError as exc:
         return f"Invalid new_events_json: {exc}"
-    for e in events:
-        bible.add_timeline_event(chapter, e)
-    summary = " ".join(events) or prose[:300]
-    bible.index_chapter_summary(chapter, summary)
+    bible.record_scene(SceneOutput(chapter=chapter, scene=scene, prose=prose, new_events=events))
     return f"Saved scene {chapter}.{scene}: {len(events)} events recorded."
 
 

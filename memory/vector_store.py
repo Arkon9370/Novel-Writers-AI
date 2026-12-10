@@ -7,7 +7,8 @@ Weaviate later means writing one new class, not touching any agent.
 """
 from __future__ import annotations
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+import json
 
 
 @dataclass
@@ -36,6 +37,18 @@ class VectorStore(ABC):
         ...
 
     @abstractmethod
+    def upsert(self, texts: list[str], metadatas: list[dict], ids: list[str]) -> None:
+        ...
+
+    @abstractmethod
+    def delete_matching(self, where: dict) -> None:
+        ...
+
+    @abstractmethod
+    def lookup(self, where: dict, limit: int = 100) -> list[RetrievedChunk]:
+        ...
+
+    @abstractmethod
     def count(self) -> int:
         ...
 
@@ -47,11 +60,19 @@ class ChromaVectorStore(VectorStore):
         self._embedding_function = embedding_function
         self._collection_name = collection_name
         self._threshold = relevance_threshold
+        fingerprint = json.dumps(embedding_function.get_config(), sort_keys=True)
         self._collection = self._client.get_or_create_collection(
             name=collection_name,
             embedding_function=embedding_function,
-            metadata={"hnsw:space": "cosine"},
+            metadata={"hnsw:space": "cosine", "embedding_name": embedding_function.name(),
+                      "embedding_settings": fingerprint},
         )
+        metadata = self._collection.metadata or {}
+        if metadata.get("embedding_name") and (
+            metadata["embedding_name"] != embedding_function.name()
+            or metadata.get("embedding_settings") != fingerprint
+        ):
+            raise ValueError("The vector collection uses different embedding settings. Select a new collection.")
 
     def add_documents(self, texts: list[str], metadatas: list[dict], ids: list[str]) -> int:
         if not texts:
@@ -92,6 +113,17 @@ class ChromaVectorStore(VectorStore):
 
     def update(self, ids: list[str], texts: list[str], metadatas: list[dict]) -> None:
         self._collection.update(ids=ids, documents=texts, metadatas=metadatas)
+
+    def upsert(self, texts: list[str], metadatas: list[dict], ids: list[str]) -> None:
+        self._collection.upsert(documents=texts, metadatas=metadatas, ids=ids)
+
+    def delete_matching(self, where: dict) -> None:
+        self._collection.delete(where=where)
+
+    def lookup(self, where: dict, limit: int = 100) -> list[RetrievedChunk]:
+        items = self._collection.get(where=where, limit=limit, include=["documents", "metadatas"])
+        return [RetrievedChunk(text, metadata, key, 1.0)
+                for text, metadata, key in zip(items["documents"], items["metadatas"], items["ids"])]
 
     def count(self) -> int:
         return self._collection.count()

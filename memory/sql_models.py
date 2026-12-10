@@ -139,3 +139,69 @@ class AgentRun(Base):
     created_at: Mapped[float] = mapped_column(Float, default=time.time)
 
     novel: Mapped["Novel"] = relationship(back_populates="agent_runs")
+
+
+class GenerationJob(Base):
+    __tablename__ = "generation_jobs"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    novel_id: Mapped[str] = mapped_column(ForeignKey("novels.id"), index=True)
+    active_novel_id: Mapped[str | None] = mapped_column(String, unique=True)
+    kind: Mapped[str] = mapped_column(String)
+    status: Mapped[str] = mapped_column(String, index=True, default="queued")
+    payload: Mapped[dict] = mapped_column(JSON, default=dict)
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
+    control: Mapped[str | None] = mapped_column(String)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+    updated_at: Mapped[float] = mapped_column(Float, default=time.time, onupdate=time.time)
+
+
+class SceneVersion(Base):
+    __tablename__ = "scene_versions"
+
+    scene_id: Mapped[str] = mapped_column(ForeignKey("scenes.id"), primary_key=True)
+    version: Mapped[int] = mapped_column(Integer, primary_key=True)
+    prose: Mapped[str] = mapped_column(Text)
+    source: Mapped[str] = mapped_column(String)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class ReferenceDocument(Base):
+    __tablename__ = "reference_documents"
+
+    novel_id: Mapped[str] = mapped_column(ForeignKey("novels.id"), primary_key=True)
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    filename: Mapped[str] = mapped_column(String)
+    content_hash: Mapped[str] = mapped_column(String)
+    chunks: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class ModelRequest(Base):
+    __tablename__ = "model_requests"
+
+    id: Mapped[str] = mapped_column(String, primary_key=True, default=_uuid)
+    job_id: Mapped[str] = mapped_column(ForeignKey("generation_jobs.id"), index=True)
+    agent: Mapped[str] = mapped_column(String)
+    provider: Mapped[str] = mapped_column(String)
+    model: Mapped[str] = mapped_column(String)
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    reserved_tokens: Mapped[int] = mapped_column(Integer, default=0)
+    estimated_cost: Mapped[float | None] = mapped_column(Float, nullable=True)
+    status: Mapped[str] = mapped_column(String, default="started")
+    created_at: Mapped[float] = mapped_column(Float, default=time.time)
+
+
+class StoryBibleRow(Base):
+    __tablename__ = "story_bibles"
+
+    novel_id: Mapped[str] = mapped_column(ForeignKey("novels.id"), primary_key=True)
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+class WorkspacePreferences(Base):
+    __tablename__ = "workspace_preferences"
+
+    owner: Mapped[str] = mapped_column(String, primary_key=True)
+    values: Mapped[dict] = mapped_column(JSON, nullable=False)

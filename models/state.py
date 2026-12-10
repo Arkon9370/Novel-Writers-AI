@@ -11,7 +11,7 @@ from typing import TypedDict, Optional, Any
 
 from models.novel import (
     NovelSpecification, StoryOutline, Character, ScenePlan,
-    SceneOutput, CriticResult, QualityScore, RevisionPlan, ResearchItem,
+    SceneOutput, CriticResult, QualityScore, RevisionPlan, ResearchItem, WorldProfile,
 )
 
 
@@ -26,6 +26,16 @@ class NovelState(TypedDict, total=False):
     story_outline: Optional[StoryOutline]
     characters: dict[str, Character]          # name -> Character
 
+    world: WorldProfile
+    approvals: list[str]
+    approval_rejected: bool
+    demo_revision: bool
+    feedback_job_id: str
+    _feedback_targets: list[str]
+    defer_bible: bool
+    regenerating: bool
+    prior_story: list[str]
+    _last_feedback_analysis: dict
     research_context: list[ResearchItem]
 
     current_chapter: int

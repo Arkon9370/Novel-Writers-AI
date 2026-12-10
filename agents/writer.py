@@ -30,18 +30,32 @@ def run_writer(state: NovelState) -> NovelState:
     revision_plan = state.get("revision_plan")
 
     revision_note = ""
+    original = state.get("completed_scenes", {}).get(f"{plan.chapter}.{plan.scene}")
     if revision_plan and revision_plan.required_changes:
         if (plan.chapter, plan.scene) in revision_plan.affected_scenes:
             revision_note = (
                 "\n\nThis is a REVISION. Address these required changes:\n"
                 + "\n".join(f"- {c}" for c in revision_plan.required_changes)
             )
+            if original:
+                revision_note += f"\nExisting scene text:\n{original.prose[:12000]}"
 
     research_block = "\n".join(f"- {r.claim} (source: {r.source})" for r in research) or "None"
 
+    summary = "; ".join(state.get("prior_story", []))[-1200:]
+    characters = state.get("characters", {})
+    profiles = [characters[name].model_dump() for name in plan.characters if name in characters]
+    rules = state["world"].rules if state.get("world") else {}
+    target = max(1, spec.target_word_count // (spec.chapter_count * spec.scenes_per_chapter))
+    outline_premise = state["story_outline"].premise[:1200]
     provider = get_provider("writing")
     prompt = (
         f"Chapter: {plan.chapter}, Scene: {plan.scene}\n"
+        f"Premise: {outline_premise}\n"
+        f"Language: {spec.writing_language}. Target words: {target}.\n"
+        f"Requirements: {spec.style_constraints!r} {spec.content_constraints!r}\n"
+        f"Previous scene events: {summary}\n"
+        f"Characters: {str(profiles)[:3000]}\nWorld rules: {str(rules)[:1600]}\n"
         f"POV: {spec.pov.value}, Tense: {spec.tense.value}, Style: {spec.tone}\n"
         f"Scene objective: {plan.objective}\n"
         f"Characters present: {plan.characters}\nLocation: {plan.location}\n"
@@ -52,5 +66,7 @@ def run_writer(state: NovelState) -> NovelState:
         f"{revision_note}"
     )
     scene = provider.generate_structured(prompt, SYSTEM, SceneOutput)
+    scene.chapter = plan.chapter
+    scene.scene = plan.scene
     scene.word_count = len(scene.prose.split())
     return {**state, "draft": scene, "workflow_status": "drafted"}

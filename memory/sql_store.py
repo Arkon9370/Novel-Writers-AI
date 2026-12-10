@@ -8,14 +8,16 @@ DATABASE_URL environment variable (Section 37: config through env vars).
 """
 from __future__ import annotations
 import os
+from pathlib import Path
 from contextlib import contextmanager
 from functools import lru_cache
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event, select, update
+from sqlalchemy.orm import selectinload
 from sqlalchemy.orm import sessionmaker, Session
 
 from config.settings import CONFIG
-from memory.sql_models import Base, User, Project, Novel, Chapter, Scene, CharacterRow, Revision, Feedback, AgentRun
+from memory.sql_models import User, Project, Novel, Chapter, Scene, CharacterRow, Revision, Feedback, AgentRun, SceneVersion
 
 
 def _database_url() -> str:
@@ -30,7 +32,12 @@ def _database_url() -> str:
 def get_engine():
     url = _database_url()
     connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
-    return create_engine(url, connect_args=connect_args, future=True)
+    engine = create_engine(url, connect_args=connect_args, future=True, pool_pre_ping=True)
+    if engine.dialect.name == "sqlite":
+        @event.listens_for(engine, "connect")
+        def enable_foreign_keys(connection, _record):
+            connection.execute("PRAGMA foreign_keys=ON")
+    return engine
 
 
 @lru_cache(maxsize=None)
@@ -39,7 +46,12 @@ def get_session_factory():
 
 
 def init_db() -> None:
-    Base.metadata.create_all(get_engine())
+    from alembic import command
+    from alembic.config import Config
+    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    with get_engine().begin() as connection:
+        config.attributes["connection"] = connection
+        command.upgrade(config, "head")
 
 
 @contextmanager
@@ -133,13 +145,13 @@ def upsert_chapter_scene(novel_id: str, chapter_number: int, chapter_title: str,
 
         scene = s.query(Scene).filter_by(chapter_id=chapter.id, number=scene_number).first()
         if scene is None:
-            scene = Scene(chapter_id=chapter.id, number=scene_number)
+            scene = Scene(chapter_id=chapter.id, number=scene_number, version=1,
+                          prose=prose, word_count=word_count, quality_overall=quality_overall)
             s.add(scene)
-
-        scene.prose = prose
-        scene.word_count = word_count
-        scene.quality_overall = quality_overall
-        scene.version = (scene.version or 0) + 1
+            s.flush()
+            s.add(SceneVersion(scene_id=scene.id, version=1, prose=prose, source="generation"))
+        elif scene.prose != prose:
+            _save_scene_version(s, scene, prose, "generation", quality_overall)
         s.flush()
         s.refresh(scene)
         s.expunge(scene)
@@ -192,13 +204,61 @@ def record_agent_run(novel_id: str, agent: str, status: str, duration_ms: float,
 
 def list_chapters_with_scenes(novel_id: str) -> list[dict]:
     with session_scope() as s:
-        chapters = s.query(Chapter).filter_by(novel_id=novel_id).order_by(Chapter.number).all()
-        result = []
-        for ch in chapters:
-            scenes = s.query(Scene).filter_by(chapter_id=ch.id).order_by(Scene.number).all()
-            result.append({
-                "number": ch.number, "title": ch.title, "objective": ch.objective,
-                "scenes": [{"number": sc.number, "prose": sc.prose, "word_count": sc.word_count,
-                            "quality_overall": sc.quality_overall, "version": sc.version} for sc in scenes],
-            })
-        return result
+        chapters = s.scalars(
+            select(Chapter).where(Chapter.novel_id == novel_id)
+            .order_by(Chapter.number).options(selectinload(Chapter.scenes))
+        ).all()
+        return [{
+            "id": ch.id, "number": ch.number, "title": ch.title, "objective": ch.objective,
+            "scenes": [_scene_data(sc) for sc in sorted(ch.scenes, key=lambda sc: sc.number)],
+        } for ch in chapters]
+
+
+def _scene_data(scene: Scene) -> dict:
+    return {"id": scene.id, "number": scene.number, "prose": scene.prose,
+            "word_count": scene.word_count, "quality_overall": scene.quality_overall, "version": scene.version}
+
+
+def _save_scene_version(session: Session, scene: Scene, prose: str, source: str, quality: float = 0) -> None:
+    current_version = scene.version
+    new_version = current_version + 1
+    previous_prose = scene.prose
+    if session.execute(update(Scene).where(Scene.id == scene.id, Scene.version == current_version).values(
+        version=new_version, prose=prose, word_count=len(prose.split()), quality_overall=quality,
+    )).rowcount != 1:
+        raise RuntimeError("Scene changed. Reload the latest version.")
+    if session.get(SceneVersion, (scene.id, current_version)) is None:
+        session.add(SceneVersion(scene_id=scene.id, version=current_version, prose=previous_prose, source="legacy"))
+    session.add(SceneVersion(scene_id=scene.id, version=new_version, prose=prose, source=source))
+
+
+def scene_for_novel(session: Session, novel_id: str, scene_id: str) -> Scene:
+    scene = session.scalar(select(Scene).join(Chapter).where(Scene.id == scene_id, Chapter.novel_id == novel_id))
+    if scene is None:
+        raise LookupError("Scene not found")
+    return scene
+
+
+def edit_scene(novel_id: str, scene_id: str, prose: str | None, version: int, restore: int | None = None) -> dict:
+    with session_scope() as session:
+        scene = scene_for_novel(session, novel_id, scene_id)
+        if scene.version != version:
+            raise RuntimeError("Scene changed. Reload the latest version.")
+        if restore is not None:
+            previous = session.get(SceneVersion, (scene.id, restore))
+            if previous is None:
+                raise LookupError("Version not found")
+            prose = previous.prose
+        if scene.prose != prose:
+            _save_scene_version(session, scene, prose, "restore" if restore else "manual")
+        return _scene_data(scene)
+
+
+def list_scene_versions(novel_id: str, scene_id: str) -> list[dict]:
+    with session_scope() as session:
+        scene = scene_for_novel(session, novel_id, scene_id)
+        versions = session.scalars(select(SceneVersion).filter_by(scene_id=scene.id)
+                                  .order_by(SceneVersion.version.desc())).all()
+        items = [{"version": v.version, "prose": v.prose, "source": v.source, "created_at": v.created_at}
+                 for v in versions]
+        return items or [{"version": scene.version, "prose": scene.prose, "source": "legacy"}]

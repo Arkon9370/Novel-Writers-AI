@@ -27,7 +27,6 @@ def run_requirement_analyzer(state: NovelState) -> NovelState:
         prompt += f"User-specified constraints (must be respected): {overrides}\n"
 
     spec = provider.generate_structured(prompt, SYSTEM, NovelSpecification)
-    if overrides:
-        spec = spec.model_copy(update=overrides)
+    spec = NovelSpecification.model_validate({**spec.model_dump(), **overrides, "raw_prompt": user_prompt})
 
     return {**state, "novel_specification": spec, "workflow_status": "requirements_analyzed"}

@@ -5,13 +5,13 @@ Renders a BenchmarkReport as Markdown (for the README/portfolio writeup)
 and saves the raw JSON alongside it for programmatic use.
 """
 from __future__ import annotations
-import json
+import os
 import time
 from pathlib import Path
 
 from evaluation.metrics import BenchmarkReport
 
-RESULTS_DIR = Path(__file__).parent / "results"
+RESULTS_DIR = Path(os.environ.get("NOVEL_EVAL_DIR", Path(__file__).parent / "runs"))
 
 
 def save_report(report: BenchmarkReport) -> tuple[str, str]:
@@ -29,6 +29,10 @@ def save_report(report: BenchmarkReport) -> tuple[str, str]:
 
 def render_markdown(report: BenchmarkReport) -> str:
     lines = ["# Evaluation Benchmark Report", ""]
+    lines.append(f"Executed {report.executed_at} in **{report.mode}** mode.")
+    lines.append(f"Dataset SHA-256 `{report.dataset_sha256}`.")
+    lines.append("Model routes " + ", ".join(f"{role} · {model}" for role, model in report.models.items()))
+    lines.append("")
     lines.append(f"**Task success rate:** {report.task_success_rate:.0%} ({sum(1 for r in report.results if r.agent.task_success)}/{len(report.results)})")
     lines.append(f"**Average latency:** {report.avg_latency_seconds:.2f}s per task")
     if report.avg_overall_quality is not None:
@@ -64,6 +68,7 @@ def render_markdown(report: BenchmarkReport) -> str:
         lines.append(f"{r.description}")
         lines.append(f"- Success: {r.agent.task_success}")
         lines.append(f"- Nodes executed: {r.agent.node_count}")
+        lines.append(f"- Model calls: {r.system.llm_calls}")
         lines.append(f"- Revision count: {r.system.revision_count}")
         if r.agent.tool_calls_attempted:
             lines.append(f"- Tool call success rate: {r.agent.tool_call_success_rate:.0%}")

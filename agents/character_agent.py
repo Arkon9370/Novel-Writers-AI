@@ -10,6 +10,7 @@ from __future__ import annotations
 from models.state import NovelState
 from models.novel import Character
 from llm.router import get_provider
+from memory.factory import get_story_bible
 
 SYSTEM = (
     "You are a character designer for a novel. Create a rich, specific, "
@@ -30,11 +31,7 @@ def run_character_agent(state: NovelState, role: str = "protagonist") -> NovelSt
     characters = dict(state.get("characters", {}))
     characters[character.name] = character
 
-    try:
-        from memory.factory import get_story_bible
-        get_story_bible(state.get("novel_id", "novel-1")).upsert_character(character)
-    except Exception:
-        pass  # Story Bible persistence is best-effort in M2; never blocks generation
+    get_story_bible(state["novel_id"]).upsert_character(character)
 
     return {**state, "characters": characters, "workflow_status": "characters_created"}
 

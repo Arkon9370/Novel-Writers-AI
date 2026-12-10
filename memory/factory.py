@@ -6,6 +6,7 @@ knowing which vector backend or embedding function is in play.
 """
 from __future__ import annotations
 from functools import lru_cache
+import os
 
 from config.settings import CONFIG
 from ingestion.embeddings import get_embedding_function
@@ -29,11 +30,17 @@ def get_vector_store() -> VectorStore:
     )
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=256)
 def get_story_bible(novel_id: str) -> StoryBible:
     cfg = CONFIG.get("story_bible", {})
+    sql_novel_id = None
+    if os.environ.get("NOVEL_BIBLE_STORE") == "sql":
+        from memory.sql_store import get_novel_by_thread
+        novel = get_novel_by_thread(novel_id)
+        sql_novel_id = novel.id if novel else None
     return StoryBible(
         novel_id=novel_id,
         storage_dir=cfg.get("storage_dir", "./story_bible"),
         vector_store=get_vector_store(),
+        sql_novel_id=sql_novel_id,
     )

@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "novel-writers-ai"
+version = "0.6.0"
+description = "Multi-agent novel planning and writing workspace"
+requires-python = ">=3.12,<3.15"
+dynamic = ["dependencies"]
+
+[project.scripts]
+novelwriter = "main:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-cov>=7", "ruff>=0.15"]
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["agents*", "apps*", "config*", "evaluation*", "exporters*", "graph*", "ingestion*", "llm*", "mcp_servers*", "memory*", "models*", "utils*"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82"]
+
+[tool.coverage.run]
+patch = ["subprocess"]

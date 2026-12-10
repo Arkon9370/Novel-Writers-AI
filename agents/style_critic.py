@@ -5,6 +5,9 @@ Checks prose quality: repetition, pacing, readability, tone, POV/tense
 consistency against the NovelSpecification's declared style.
 """
 from __future__ import annotations
+from config.settings import CONFIG
+from config.preferences import current_preferences
+from evaluation.originality import originality_findings
 from models.state import NovelState
 from models.novel import CriticResult
 from llm.router import get_provider
@@ -30,6 +33,12 @@ def run_style_critic(state: NovelState) -> NovelState:
     result.agent = "style_critic"
     result.chapter = draft.chapter
     result.scene = draft.scene
+
+    length = max(4, min(30, CONFIG.get("evaluation", {}).get("exact_overlap_words", 12)))
+    preferences = current_preferences.get()
+    if preferences and preferences.exact_overlap_words is not None:
+        length = preferences.exact_overlap_words
+    result.findings.extend(originality_findings(draft.prose, state.get("research_context", []), length))
 
     results = list(state.get("critic_results", []))
     results.append(result)

@@ -29,7 +29,7 @@ def _build_single_chapter_graph():
 _single_chapter_pipeline = _build_single_chapter_graph()
 
 
-def apply_feedback(final_state: NovelState, feedback_text: str) -> NovelState:
+def apply_feedback(final_state: NovelState, feedback_text: str, target: tuple[int, int] | None = None) -> NovelState:
     """
     Analyze feedback, determine scope, and regenerate only the affected
     chapter(s). Chapters not named by the Feedback Analyzer are left
@@ -42,14 +42,20 @@ def apply_feedback(final_state: NovelState, feedback_text: str) -> NovelState:
     if analysis.scope.value == "entire_novel":
         target_chapters = [c.number for c in outline.chapters]
 
+    targets = [target] if target else [
+        (chapter, scene)
+        for chapter, scene in (tuple(map(int, key.split("."))) for key in final_state.get("completed_scenes", {}))
+        if chapter in target_chapters
+    ]
     scenes = dict(final_state.get("completed_scenes", {}))
     characters = dict(final_state.get("characters", {}))
 
-    for chapter_num in target_chapters:
+    for chapter_num, scene_num in sorted(targets):
         sub_state: NovelState = {
             **final_state,
             "current_chapter": chapter_num,
-            "current_scene": 1,
+            "regenerating": True,
+            "current_scene": scene_num,
             "scene_plan": None,
             "draft": None,
             "critic_results": [],
@@ -58,7 +64,7 @@ def apply_feedback(final_state: NovelState, feedback_text: str) -> NovelState:
             "revision_plan": RevisionPlan(
                 priority=[analysis.category.value],
                 required_changes=[feedback_text] + [f"Preserve: {p}" for p in analysis.preserve],
-                affected_scenes=[(chapter_num, 1)],
+                affected_scenes=[(chapter_num, scene_num)],
             ),
             "characters": characters,
             "completed_scenes": scenes,
@@ -78,5 +84,6 @@ def apply_feedback(final_state: NovelState, feedback_text: str) -> NovelState:
     return {
         **updated_state,
         "workflow_status": "done",
+        "_feedback_targets": [f"{chapter}.{scene}" for chapter, scene in targets],
         "_last_feedback_analysis": analysis.model_dump(),
     }
