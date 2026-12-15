@@ -1,0 +1,110 @@
+name: Build standalone executables
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.platform }} x64 CPU
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            platform: linux
+          - os: windows-latest
+            platform: windows
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.1'
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: '0.13.12'
+          python-version: '3.12.16'
+          enable-cache: true
+          cache-dependency-glob: |
+            uv.lock
+            packaging/pyinstaller/requirements.txt
+      - name: Build native executable
+        shell: bash
+        run: |
+          args=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then args+=(--tag "$GITHUB_REF_NAME"); fi
+          uv run --no-project --managed-python --python 3.12.16 python scripts/build.py --variant cpu "${args[@]}"
+      - name: Smoke test and archive executable
+        id: archive
+        shell: bash
+        run: |
+          args=()
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then args+=(--tag "$GITHUB_REF_NAME"); fi
+          uv run --no-project --managed-python --python 3.12.16 python scripts/package_release.py --split "${args[@]}"
+      - name: Upload archives and checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: novel-writers-ai-${{ matrix.platform }}-x64-cpu
+          path: dist/release/${{ steps.archive.outputs.artifact }}/*
+          if-no-files-found: error
+          compression-level: 0
+      - name: Upload PyInstaller diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pyinstaller-diagnostics-${{ matrix.platform }}
+          path: build/pyinstaller/analysis/**/warn-*.txt
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: novel-writers-ai-*-x64-cpu
+          merge-multiple: true
+          path: release-assets
+      - name: Verify assets and publish release
+        shell: bash
+        working-directory: release-assets
+        run: |
+          shopt -s nullglob
+          manifests=(novel-writers-ai-v*-x64-cpu.sha256)
+          if [[ ${#manifests[@]} != 2 ]]; then
+            echo 'Expected a checksum manifest from each native build.' >&2
+            exit 1
+          fi
+          LC_ALL=C sort -k2 "${manifests[@]}" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          mapfile -t assets < <(awk '{print $2}' SHA256SUMS.txt)
+          for asset in "${assets[@]}"; do
+            if (( $(stat -c %s -- "$asset") > 1900 * 1024 * 1024 )); then
+              echo "Release asset exceeds the upload threshold: $asset" >&2
+              exit 1
+            fi
+          done
+          printf 'Download the CPU archive for your operating system. Local GPU inference is available through an independently configured Ollama service. Verify downloads with `SHA256SUMS.txt`.\n' > notes.md
+          for note in *.notes.md; do printf '\n' >> notes.md; cat "$note" >> notes.md; done
+          flags=()
+          case "$GITHUB_REF_NAME" in *-rc*|*-beta*|*-alpha*) flags+=(--prerelease);; esac
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes-file notes.md "${flags[@]}"

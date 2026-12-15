@@ -17,7 +17,7 @@ Story Bible for exact character/location facts, and asks the vector
 index for the top-k relevant summaries/reference chunks.
 """
 from __future__ import annotations
-import fcntl
+from utils.file_locks import exclusive_file_lock
 import json
 import os
 import re
@@ -63,8 +63,7 @@ class StoryBible:
 
     @contextmanager
     def _change(self):
-        with self.path.with_suffix(".lock").open("a") as lock:
-            fcntl.flock(lock, fcntl.LOCK_EX)
+        with exclusive_file_lock(self.path.with_suffix(".lock")):
             if self.sql_novel_id:
                 from memory.sql_models import StoryBibleRow
                 from memory.sql_store import session_scope

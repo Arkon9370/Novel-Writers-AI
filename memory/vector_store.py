@@ -74,6 +74,9 @@ class ChromaVectorStore(VectorStore):
         ):
             raise ValueError("The vector collection uses different embedding settings. Select a new collection.")
 
+    def close(self) -> None:
+        self._client.close()
+
     def add_documents(self, texts: list[str], metadatas: list[dict], ids: list[str]) -> int:
         if not texts:
             return 0

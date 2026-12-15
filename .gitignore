@@ -22,3 +22,5 @@ htmlcov/
 /references/
 
 /worker.heartbeat
+/build/
+/dist/

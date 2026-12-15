@@ -32,6 +32,7 @@ For the test environment, scope, and observed results, see the [test report](doc
 7. [Project structure](#project-structure)
 8. [Prerequisites](#prerequisites)
 9. [Installation and setup](#installation-and-setup)
+   - [Standalone executables](#standalone-executables)
 10. [Configuration](#configuration)
 11. [Running the application](#running-the-application)
 12. [User guide](#user-guide)
@@ -223,13 +224,62 @@ This diagram shows the main relational records. The SQL Story Bible row is optio
 
 ## Installation and setup
 
-The non-Docker startup was tested on Ubuntu under WSL 2. The native macOS and standalone Linux setup paths and container startup on all three platforms are **To be confirmed**. Compose was checked without building images.
+The source setup was tested on Ubuntu under WSL 2. For the tested Docker setup, see the [Docker guide](DOCKER.md). Native macOS setup is **To be confirmed**. Packaged Windows and Linux builds have a separate installation path below.
 
 | Platform | Without Docker | With Docker |
 | --- | --- | --- |
-| Windows | Install and start an Ubuntu WSL 2 distribution. Install Git, uv, Node.js 22, and npm in the distribution and run the Bash steps below there. The backend uses POSIX file locking. [Install WSL](https://learn.microsoft.com/windows/wsl/install) | Use Docker Desktop with Linux containers and WSL integration, then run the Compose steps from the distribution. |
+| Windows | For the source setup, install and start an Ubuntu WSL 2 distribution. Install Git, uv, Node.js 22, and npm in the distribution and run the Bash steps below there. [Install WSL](https://learn.microsoft.com/windows/wsl/install) | Use Docker Desktop with Linux containers and WSL integration, then run the Compose steps from the distribution. |
 | macOS | Install Git, uv, Node.js 22, and npm, then run the shell steps below. Set `NOVEL_PDF_FONT` to a local TrueType font for PDF output. | Use Docker Desktop and run the Compose steps in a terminal. |
 | Linux | Install Git, uv, Node.js 22, and npm, then run the shell steps below. On Debian or Ubuntu, `fonts-dejavu-core` supplies the default PDF font. | Use Docker Engine with the Compose plugin, or Docker Desktop, then run the Compose steps. |
+
+### Standalone executables
+
+When a tagged release is available, download the archive for your x64 operating system and its `SHA256SUMS.txt`. The archive includes the Python runtime, built browser assets, and a font for PDF export. Use a browser with JavaScript enabled. Plan for at least 1 GB of free disk space to download and extract the archive, plus space for workspace data. Minimum RAM is **To be confirmed**.
+
+| Archive | Runtime target |
+| --- | --- |
+| `novel-writers-ai-vX.Y.Z-windows-x64-cpu.zip` | Windows x64. The workflow uses `windows-latest` for its smoke test. Minimum supported Windows version is **To be confirmed**. |
+| `novel-writers-ai-vX.Y.Z-linux-x64-cpu.tar.gz` | Linux x64. The build targets Ubuntu 22.04 and its glibc 2.35 baseline. |
+
+Both archives run the offline deterministic demo on CPU. For live local generation, install Ollama separately, install a model in Ollama, and select it in Settings. Ollama manages CPU and GPU scheduling and model storage. The standalone app has no model weights or first-run model downloads. Consult [Ollama's GPU documentation](https://docs.ollama.com/gpu) for driver and GPU requirements that apply to the Ollama installation you use.
+
+1. Compare the downloaded archive's SHA-256 to its entry in `SHA256SUMS.txt`. If a release contains numbered `.part-*` files, verify each part before running the reassembly commands from that release's notes. The [release guide](RELEASING.md#split-archives) also documents reassembly.
+
+   ```powershell
+   Get-FileHash -Algorithm SHA256 .\novel-writers-ai-vX.Y.Z-windows-x64-cpu.zip
+   ```
+
+   ```bash
+   sha256sum novel-writers-ai-vX.Y.Z-linux-x64-cpu.tar.gz
+   ```
+
+2. Extract the complete archive, then launch the executable. Keep its `_internal` directory beside it.
+
+   ```powershell
+   Expand-Archive .\novel-writers-ai-vX.Y.Z-windows-x64-cpu.zip
+   cd .\novel-writers-ai-vX.Y.Z-windows-x64-cpu\novel-writers-ai
+   .\novel-writers-ai.exe
+   ```
+
+   ```bash
+   tar -xzf novel-writers-ai-vX.Y.Z-linux-x64-cpu.tar.gz
+   cd novel-writers-ai
+   ./novel-writers-ai
+   ```
+
+3. The launcher prints a loopback URL and opens it in the default browser. If the requested port is already in use, the launcher selects a free one. With no graphical session, open the printed URL in a browser that can reach that loopback interface. Stop the console build with `Ctrl+C`.
+
+| Flag or variable | Behavior |
+| --- | --- |
+| `--port NUMBER`, `NOVEL_PORT` | Request a loopback port. The CLI takes precedence. The default is `8000`. Use `0` to request a free port. |
+| `--no-browser` | Print the URL without opening the browser. |
+| `--version` | Print the build version and exit. |
+| `--device auto\|cpu\|cuda` | `auto` and `cpu` start the CPU workspace. `cuda` reports that GPU execution is configured on the Ollama service. |
+| `--selftest` | Run health, static asset, MCP, demo generation, and PDF checks in a temporary workspace. Exit with status 0 on success. |
+
+The default data directory is `%LOCALAPPDATA%\novel-writers-ai` on Windows and `~/.local/share/novel-writers-ai` on Linux. Linux uses `$XDG_DATA_HOME/novel-writers-ai` when set. This directory holds the database, checkpoints, references, vector index, Story Bible, and server-generated files. An optional `config.yaml` in the directory supplies configuration, and an explicit `NOVEL_CONFIG` takes precedence. Browser downloads use the browser's download location.
+
+Windows SmartScreen or antivirus may flag an unsigned executable. Verify the asset checksum before trusting the binary. On Linux, a `GLIBC_* not found` error calls for a build compatible with the target distribution. The standalone browser interface does not require a system `libgl1` package on the tested Linux setup.
 
 ### Without Docker
 

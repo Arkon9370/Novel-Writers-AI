@@ -8,7 +8,8 @@ This record collects the implementation decisions and rationales already documen
 2. [Storage and worker](#storage-and-worker)
 3. [Provider and access boundaries](#provider-and-access-boundaries)
 4. [Continuity and preferences](#continuity-and-preferences)
-5. [Related documents](#related-documents)
+5. [Standalone distribution](#standalone-distribution)
+6. [Related documents](#related-documents)
 
 ## Application and workflow
 
@@ -34,6 +35,12 @@ The demo is explicitly deterministic. Real modes use configured providers and cr
 A prose or canon edit withdraws affected scene facts and search summaries while preserving manuscript versions. Recheck reconstructs facts from saved prose and stops at a confirmed conflict before it establishes later facts.
 
 Workspace preferences belong to an owner or shared local profile. Jobs snapshot those preferences at queue time. Deployment configuration controls infrastructure and secrets. The settings overlay can be opened and closed independently of the mounted editor.
+
+## Standalone distribution
+
+The release workflow builds one native one-directory package per operating system. FastAPI serves the static Next.js export and the existing browser API on one loopback port. The source and Docker configurations keep the existing Next.js proxy. MCP still uses stdio and the packaged executable starts the selected tool server in a child process. Workspace lock files use Windows byte-range locks or the existing POSIX `flock` according to the operating system.
+
+Model execution remains a provider responsibility. The archive includes the deterministic demo and no model weights. Local live CPU and GPU inference both use a separately configured Ollama service. See the [release guide](../RELEASING.md) for build and verification procedures.
 
 ## Related documents
 

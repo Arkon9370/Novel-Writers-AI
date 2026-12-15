@@ -1,5 +1,4 @@
 from contextlib import contextmanager
-import fcntl
 import hashlib
 import os
 from pathlib import Path
@@ -14,6 +13,7 @@ from ingestion.pipeline import ingest_file
 from memory.factory import get_story_bible
 from memory.sql_models import ReferenceDocument
 from memory.sql_store import session_scope
+from utils.file_locks import exclusive_file_lock
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 
@@ -38,8 +38,7 @@ def document_directory(thread_id: str) -> Path:
 def _document_lock(thread_id: str):
     directory = document_directory(thread_id)
     directory.mkdir(parents=True, exist_ok=True)
-    with (directory / ".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with exclusive_file_lock(directory / ".lock"):
         yield directory
 
 

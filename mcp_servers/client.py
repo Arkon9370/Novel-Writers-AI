@@ -83,7 +83,8 @@ class MCPClient:
                 if self.server_module.split(".")[-2] in {"story_server", "knowledge_server"}:
                     keys += ("DATABASE_URL", "NOVEL_BIBLE_STORE")
                 environment = {key: os.environ[key] for key in keys if key in os.environ}
-                params = StdioServerParameters(command=sys.executable, args=["-m", self.server_module], env=environment)
+                flag = "--mcp-server" if getattr(sys, "frozen", False) else "-m"
+                params = StdioServerParameters(command=sys.executable, args=[flag, self.server_module], env=environment)
                 transport = stdio_client(params)
             else:
                 transport = streamable_http_client(self.http_url)

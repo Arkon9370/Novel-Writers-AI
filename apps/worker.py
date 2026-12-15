@@ -1,7 +1,6 @@
 """Single-host worker. The checkpoint volume is shared with the API."""
 from __future__ import annotations
 
-import fcntl
 import logging
 import signal
 from threading import Event, Thread
@@ -19,6 +18,7 @@ from llm.usage import BudgetExceeded, job_context
 from memory import jobs, sql_store as db
 from memory.factory import get_story_bible
 from models.state import new_state
+from utils.file_locks import exclusive_file_lock
 
 logger = logging.getLogger(__name__)
 _stop = Event()
@@ -207,10 +207,8 @@ def _check_continuity(job, novel) -> None:
 def drain_queue() -> None:
     path = checkpoint_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    with path.with_suffix(".worker.lock").open("a") as lock:
-        try:
-            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except BlockingIOError:
+    with exclusive_file_lock(path.with_suffix(".worker.lock"), blocking=False) as acquired:
+        if not acquired:
             return
         while not _stop.is_set() and (job := jobs.next_job()):
             novel = db.get_novel(job.novel_id)

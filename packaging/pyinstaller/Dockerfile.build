@@ -1,0 +1,15 @@
+FROM node:22.22.1-bookworm-slim@sha256:4f77a690f2f8946ab16fe1e791a3ac0667ae1c3575c3e4d0d4589e9ed5bfaf3d AS node
+FROM ghcr.io/astral-sh/uv:0.13.12@sha256:9a080616fc96583cc7014041433121eec66b0e00d255a25b4d9ba81397716fbb AS uv
+FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
+
+RUN apt-get -o Acquire::Languages=none update \
+    && apt-get install -y --no-install-recommends binutils ca-certificates libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=node /usr/local/ /usr/local/
+COPY --from=uv /uv /usr/local/bin/uv
+ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_LINK_MODE=copy NEXT_TELEMETRY_DISABLED=1
+RUN uv python install 3.12.16 --no-bin && node --version && npm --version
+
+WORKDIR /src
+ENTRYPOINT ["uv", "run", "--no-project", "--managed-python", "--python", "3.12.16", "python"]
+CMD ["scripts/build.py", "--variant", "cpu"]

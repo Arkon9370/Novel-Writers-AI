@@ -8,7 +8,6 @@ DATABASE_URL environment variable (Section 37: config through env vars).
 """
 from __future__ import annotations
 import os
-from pathlib import Path
 from contextlib import contextmanager
 from functools import lru_cache
 
@@ -17,6 +16,7 @@ from sqlalchemy.orm import selectinload
 from sqlalchemy.orm import sessionmaker, Session
 
 from config.settings import CONFIG
+from utils.resources import resource_path
 from memory.sql_models import User, Project, Novel, Chapter, Scene, CharacterRow, Revision, Feedback, AgentRun, SceneVersion
 
 
@@ -48,7 +48,9 @@ def get_session_factory():
 def init_db() -> None:
     from alembic import command
     from alembic.config import Config
-    config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+    config = Config(str(resource_path("alembic.ini")))
+    # Pass the path directly so percent signs in installation directories stay literal.
+    config.set_main_option("script_location", str(resource_path("migrations")).replace("%", "%%"))
     with get_engine().begin() as connection:
         config.attributes["connection"] = connection
         command.upgrade(config, "head")
