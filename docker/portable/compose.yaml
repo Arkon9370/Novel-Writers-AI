@@ -1,0 +1,31 @@
+# Apply after the root docker-compose.yml. Paths are relative to that first file.
+name: novel-writers-portable
+
+x-portable-backend: &portable-backend
+  image: novel-writers-portable-backend:local
+  build:
+    context: .
+    dockerfile: docker/portable/api.Dockerfile
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+
+services:
+  api:
+    <<: *portable-backend
+  worker:
+    <<: *portable-backend
+  frontend:
+    image: novel-writers-portable-frontend:local
+    build:
+      context: .
+      dockerfile: docker/portable/frontend.Dockerfile
+      args:
+        API_INTERNAL_URL: http://api:8000
+  postgres:
+    image: postgres:18-alpine@sha256:160c9d77c84f677c94b26bd4756374f9e5a482a2d225b727776e4d8ad864bf58
+  redis:
+    image: redis:8.0.5-alpine@sha256:6c8e66693fa71bad36ae06c75c990446ad01dbd4b081dd847eb9869f20d7c6ee
+
+volumes:
+  application_data:
+    name: ${NOVEL_APP_VOLUME:-${COMPOSE_PROJECT_NAME}_application_data}
