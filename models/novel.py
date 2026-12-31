@@ -6,8 +6,8 @@ should pass free-form strings between agents when a schema is possible.
 """
 from __future__ import annotations
 from enum import Enum
-from typing import Optional
-from pydantic import BaseModel, Field
+from typing import Literal, Optional
+from pydantic import BaseModel, Field, field_validator
 
 
 class POV(str, Enum):
@@ -42,6 +42,10 @@ class NovelSpecification(BaseModel):
     research_queries: list[str] = Field(default_factory=list, max_length=5)
     reference_document_ids: list[str] = Field(default_factory=list)
     raw_prompt: str = ""
+
+    @property
+    def scene_word_target(self) -> int:
+        return max(1, self.target_word_count // (self.chapter_count * self.scenes_per_chapter))
 
 
 class PlotPoint(BaseModel):
@@ -130,6 +134,13 @@ class SceneOutput(BaseModel):
     continuity_notes: list[str] = Field(default_factory=list)
     word_count: int = 0
     quality_overall: float = Field(default=0, ge=0, le=10)
+    quality_status: str = ""  # passed | needs_attention | accepted
+
+
+Severity = Literal["none", "low", "medium", "high", "critical"]
+_SEVERITIES = ("none", "low", "medium", "high", "critical")
+_SEVERITY_ALIASES = {"": "none", "n/a": "none", "info": "none", "ok": "none", "minor": "low",
+                     "moderate": "medium", "major": "high", "severe": "critical", "blocker": "critical"}
 
 
 class Finding(BaseModel):
@@ -137,7 +148,14 @@ class Finding(BaseModel):
     description: str
     evidence: str = ""
     suggested_fix: str = ""
-    severity: str = "medium"  # low | medium | high | critical
+    severity: Severity = "medium"
+
+    @field_validator("severity", mode="before")
+    @classmethod
+    def normalize_severity(cls, value):
+        """Models invent labels such as "minor" or "info". Map them onto the supported scale."""
+        label = str(value).strip().lower()
+        return label if label in _SEVERITIES else _SEVERITY_ALIASES.get(label, "medium")
 
 
 class CriticResult(BaseModel):
@@ -146,6 +164,12 @@ class CriticResult(BaseModel):
     scene: int
     status: str = "completed"
     findings: list[Finding] = Field(default_factory=list)
+
+    @field_validator("findings")
+    @classmethod
+    def drop_non_issues(cls, findings: list[Finding]) -> list[Finding]:
+        """Critics sometimes report that something is fine. Those entries are not findings."""
+        return [finding for finding in findings if finding.severity != "none"]
 
 
 class QualityScore(BaseModel):
@@ -164,6 +188,11 @@ class QualityScore(BaseModel):
             if getattr(self, field, 10.0) < min_val:
                 return True
         return False
+
+    def weakest(self, count: int = 3) -> list[tuple[str, float]]:
+        """The lowest-scoring axes, excluding the overall summary."""
+        axes = [(name, value) for name, value in self.model_dump().items() if name != "overall"]
+        return sorted(axes, key=lambda axis: axis[1])[:count]
 
 
 class RevisionPlan(BaseModel):

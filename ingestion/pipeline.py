@@ -53,8 +53,8 @@ def ingest_file(path: str | Path, story_bible: StoryBible, source_label: str | N
                 rules["overlap" if key == "chunk_overlap" else key] = value
     timestamp = datetime.now(timezone.utc).isoformat()
     for text, section_meta in sections:
-        for i, chunk in enumerate(chunk_text(text, chunk_size=rules.get("chunk_size", 800),
-                                             overlap=rules.get("overlap", 100))):
+        for i, chunk in enumerate(chunk_text(text, chunk_size=rules.get("chunk_size", 400),
+                                             overlap=rules.get("overlap", 80))):
             metadata = {"source": label, "filename": label, "content_hash": content_hash,
                         "created_at": timestamp, **section_meta, "chunk_in_section": i}
             batch.append((chunk, metadata))

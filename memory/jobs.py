@@ -53,6 +53,30 @@ def active_job(novel_id: str) -> GenerationJob | None:
         return session.scalar(select(GenerationJob).filter_by(active_novel_id=novel_id))
 
 
+def latest_job(novel_id: str) -> GenerationJob | None:
+    with session_scope() as session:
+        return session.scalar(select(GenerationJob).filter_by(novel_id=novel_id)
+                              .order_by(GenerationJob.created_at.desc()).limit(1))
+
+
+def retry(job_id: str, preferences: dict | None = None) -> None:
+    """Requeue a failed generation. The worker continues from its last saved checkpoint."""
+    try:
+        with session_scope() as session:
+            job = session.get(GenerationJob, job_id)
+            if job is None:
+                raise LookupError("Job not found")
+            values = {"status": "queued", "control": None, "detail": {}, "active_novel_id": job.novel_id,
+                      "payload": {**job.payload, "preferences": preferences or job.payload.get("preferences")}}
+            if job.kind != "generation" or session.execute(update(GenerationJob).where(
+                GenerationJob.id == job_id, GenerationJob.status == "failed",
+            ).values(**values)).rowcount != 1:
+                raise RuntimeError("Only a failed generation can be retried.")
+            session.get(Novel, job.novel_id).status = "queued"
+    except IntegrityError as exc:
+        raise RuntimeError("A job is already active for this novel.") from exc
+
+
 def next_job() -> GenerationJob | None:
     with session_scope() as session:
         job = session.scalar(select(GenerationJob).where(GenerationJob.status.in_(("queued", "running")))
@@ -84,19 +108,22 @@ def finish(job_id: str, status: str, novel_status: str, detail: dict) -> None:
         session.get(Novel, job.novel_id).status = novel_status
 
 
-def control(job_id: str, action: str, approval_id: str | None = None) -> None:
+def control(job_id: str, action: str, approval_id: str | None = None, note: str = "") -> None:
     with session_scope() as session:
         job = session.get(GenerationJob, job_id)
         if job is None:
             raise LookupError("Job not found")
         current = job.status
         updates = {}
-        if action in {"approve", "reject"} and current == "waiting_for_approval":
+        if action in {"approve", "reject", "revise"} and current == "waiting_for_approval":
             if approval_id != job.detail.get("approval_id"):
                 raise RuntimeError("This approval is stale. Reload the current checkpoint.")
-            updates = {"status": "queued", "control": None, "payload": {
-                **job.payload, "approval": action, "approval_id": approval_id,
-            }}
+            payload = {**job.payload, "approval": action, "approval_id": approval_id}
+            if action == "revise":
+                if job.detail.get("stage") != "quality":
+                    raise RuntimeError("Another revision is available only at a quality review.")
+                payload.update(review_changes={"note": note}, review_changes_id=approval_id)
+            updates = {"status": "queued", "control": None, "payload": payload}
         elif action == "resume" and current == "paused":
             updates = {"status": "queued", "control": None}
         elif action == "cancel" and current == "queued":

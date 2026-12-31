@@ -50,6 +50,8 @@ def apply_feedback(final_state: NovelState, feedback_text: str, target: tuple[in
     scenes = dict(final_state.get("completed_scenes", {}))
     characters = dict(final_state.get("characters", {}))
 
+    # Later passes add critic findings. The author's own request must survive every one of them.
+    changes = [feedback_text] + [f"Preserve: {item}" for item in analysis.preserve]
     for chapter_num, scene_num in sorted(targets):
         sub_state: NovelState = {
             **final_state,
@@ -61,9 +63,13 @@ def apply_feedback(final_state: NovelState, feedback_text: str, target: tuple[in
             "critic_results": [],
             "quality_score": None,
             "revision_count": 0,
+            "best_draft": None,
+            "best_score": None,
+            "best_findings": [],
+            "author_changes": changes,
             "revision_plan": RevisionPlan(
                 priority=[analysis.category.value],
-                required_changes=[feedback_text] + [f"Preserve: {p}" for p in analysis.preserve],
+                required_changes=changes,
                 affected_scenes=[(chapter_num, scene_num)],
             ),
             "characters": characters,

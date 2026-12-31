@@ -219,7 +219,7 @@ def _run_command(args) -> None:
             drain_queue()
         _show_job(args.job)
     elif args.command == "export":
-        from exporters.manuscript import MIME_TYPES, render
+        from exporters.manuscript import MIME_TYPES, language_code, render
         novel = db.get_novel(args.novel)
         chapters = db.list_chapters_with_scenes(args.novel)
         if not novel or not chapters:
@@ -228,7 +228,8 @@ def _run_command(args) -> None:
         if format_name is None:
             raise ValueError("Choose an .md, .txt, .docx, .pdf or .epub destination.")
         with args.destination.open("xb") as handle:
-            handle.write(render(format_name, novel.title or "Manuscript", chapters, novel.id))
+            handle.write(render(format_name, novel.title or "Manuscript", chapters, novel.id,
+                                language_code((novel.specification_json or {}).get("writing_language"))))
         print(args.destination)
     elif args.command == "token":
         from apps.api.auth import issue_token

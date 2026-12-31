@@ -10,6 +10,7 @@
   --accent: #23594b;
   --accent-text: #fffdf8;
   --tint: #e2ece4;
+  --warning: #96401f;
 }
 :root.dark {
   color-scheme: dark;
@@ -21,6 +22,7 @@
   --accent: #b3debd;
   --accent-text: #13281b;
   --tint: #293a32;
+  --warning: #f0b08f;
 }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 system-ui, sans-serif; }
 h1, h2 { font-family: Georgia, serif; line-height: 1.15; }
@@ -101,3 +103,10 @@ legend { padding-bottom: .45rem; }
 }
 
 .theme-toggle { display: inline-grid; place-items: center; width: 2.3rem; height: 2.3rem; padding: 0; font-size: 1.25rem; line-height: 1; }
+.flag, .muted .flag, .scene-link .flag { color: var(--warning); }
+.muted .flag { margin-left: .5rem; }
+.job.failed { background: var(--sheet); border: 1px solid #bc695a; }
+.quality-review { display: grid; gap: .75rem; }
+.quality-review p { margin: 0; }
+.scene-link { flex-wrap: wrap; }
+.scene-link .flag { flex-basis: 100%; }

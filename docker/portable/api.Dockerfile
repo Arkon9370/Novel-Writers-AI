@@ -21,6 +21,7 @@ RUN --mount=type=cache,id=novel-portable-uv,target=/root/.cache/uv,sharing=locke
 FROM base AS runtime
 ENV PATH=/opt/venv/bin:$PATH \
     NOVEL_DATA_DIR=/data \
+    NOVEL_MODEL_CACHE=/data/models \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app

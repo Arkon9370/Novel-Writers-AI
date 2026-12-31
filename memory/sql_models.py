@@ -84,6 +84,7 @@ class Scene(Base):
     prose: Mapped[str] = mapped_column(Text, default="")
     word_count: Mapped[int] = mapped_column(Integer, default=0)
     quality_overall: Mapped[float] = mapped_column(Float, default=0.0)
+    quality_status: Mapped[str] = mapped_column(String, default="", server_default="")
     version: Mapped[int] = mapped_column(Integer, default=1)
     created_at: Mapped[float] = mapped_column(Float, default=time.time)
 

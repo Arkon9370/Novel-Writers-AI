@@ -1,0 +1,825 @@
+{
+  "subject": "retrieval",
+  "executed_at": "2026-12-23T14:35:21.575482+00:00",
+  "seconds": 28.6,
+  "summary": {
+    "tune · reworded · words": {
+      "questions": 5,
+      "top1": 0,
+      "top5": 1
+    },
+    "tune · reworded · meaning": {
+      "questions": 5,
+      "top1": 3,
+      "top5": 4
+    },
+    "tune · reworded · hybrid": {
+      "questions": 5,
+      "top1": 3,
+      "top5": 4
+    },
+    "tune · shared words · words": {
+      "questions": 3,
+      "top1": 2,
+      "top5": 3
+    },
+    "tune · shared words · meaning": {
+      "questions": 3,
+      "top1": 1,
+      "top5": 3
+    },
+    "tune · shared words · hybrid": {
+      "questions": 3,
+      "top1": 1,
+      "top5": 3
+    },
+    "held-out · reworded · words": {
+      "questions": 14,
+      "top1": 2,
+      "top5": 5
+    },
+    "held-out · reworded · meaning": {
+      "questions": 14,
+      "top1": 7,
+      "top5": 11
+    },
+    "held-out · reworded · hybrid": {
+      "questions": 14,
+      "top1": 6,
+      "top5": 11
+    },
+    "held-out · shared words · words": {
+      "questions": 6,
+      "top1": 6,
+      "top5": 6
+    },
+    "held-out · shared words · meaning": {
+      "questions": 6,
+      "top1": 5,
+      "top5": 5
+    },
+    "held-out · shared words · hybrid": {
+      "questions": 6,
+      "top1": 5,
+      "top5": 6
+    }
+  },
+  "rows": [
+    {
+      "answer": "harbor",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "When can boats not dock because of ice?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "harbor",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "When can boats not dock because of ice?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "harbor",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "When can boats not dock because of ice?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "currency",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "What do people use as money?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "currency",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "What do people use as money?",
+      "search": "meaning",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "currency",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "What do people use as money?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "bells",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are townspeople warned that a building is burning?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "bells",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are townspeople warned that a building is burning?",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "bells",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are townspeople warned that a building is burning?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "library",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are ancient charts protected from moisture?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "library",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are ancient charts protected from moisture?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "library",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are ancient charts protected from moisture?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "wolves",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "Which predators disappeared from the region?",
+      "search": "words",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "wolves",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "Which predators disappeared from the region?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "wolves",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "Which predators disappeared from the region?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "oath",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "What does a lampkeeper swear never to do after sunset?",
+      "search": "words",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "oath",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "What does a lampkeeper swear never to do after sunset?",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "oath",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "What does a lampkeeper swear never to do after sunset?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "queen",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "How old was Queen Isaude when she took the throne?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "queen",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "How old was Queen Isaude when she took the throne?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "queen",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "How old was Queen Isaude when she took the throne?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "trade",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "Which guild guards the recipe for storm grey?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "trade",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "Which guild guards the recipe for storm grey?",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "trade",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "Which guild guards the recipe for storm grey?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "medicine",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What remedy eases suffering, and what is its side effect?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "medicine",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What remedy eases suffering, and what is its side effect?",
+      "search": "meaning",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "medicine",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What remedy eases suffering, and what is its side effect?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "bridge",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How do people get over the river now?",
+      "search": "words",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "bridge",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How do people get over the river now?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "bridge",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How do people get over the river now?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "marriage",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Describe a wedding ceremony in the highlands.",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "marriage",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Describe a wedding ceremony in the highlands.",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "marriage",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Describe a wedding ceremony in the highlands.",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "prison",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What reward do well-behaved inmates receive?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "prison",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What reward do well-behaved inmates receive?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "prison",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What reward do well-behaved inmates receive?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "army",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why did the soldiers rebel?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "army",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why did the soldiers rebel?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "army",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why did the soldiers rebel?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "magic",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How could someone overhear a conversation from the past?",
+      "search": "words",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "magic",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How could someone overhear a conversation from the past?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "magic",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How could someone overhear a conversation from the past?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "food",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What did starving citizens eat while surrounded by the enemy?",
+      "search": "words",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "food",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What did starving citizens eat while surrounded by the enemy?",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "food",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What did starving citizens eat while surrounded by the enemy?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "school",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What is the first skill young pupils learn?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "school",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What is the first skill young pupils learn?",
+      "search": "meaning",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "school",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What is the first skill young pupils learn?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "funeral",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How is a corpse removed from a house?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "funeral",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How is a corpse removed from a house?",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "funeral",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How is a corpse removed from a house?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "weather",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What sign tells growers that a storm is coming?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "weather",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What sign tells growers that a storm is coming?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "weather",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What sign tells growers that a storm is coming?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "theatre",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why do performers go barefoot?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "theatre",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why do performers go barefoot?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "theatre",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why do performers go barefoot?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "horse",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Which animals do messengers use on frozen trails?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "horse",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Which animals do messengers use on frozen trails?",
+      "search": "meaning",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "horse",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Which animals do messengers use on frozen trails?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "spy",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What secret signal do undercover operatives use?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "spy",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What secret signal do undercover operatives use?",
+      "search": "meaning",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "spy",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What secret signal do undercover operatives use?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "orchard",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Where were people who died of disease laid to rest?",
+      "search": "words",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "orchard",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Where were people who died of disease laid to rest?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "orchard",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Where were people who died of disease laid to rest?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "calendar",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many months does the year have?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "calendar",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many months does the year have?",
+      "search": "meaning",
+      "top1": false,
+      "top5": false
+    },
+    {
+      "answer": "calendar",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many months does the year have?",
+      "search": "hybrid",
+      "top1": false,
+      "top5": true
+    },
+    {
+      "answer": "clock",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many minutes fast does the tower clock run?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "clock",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many minutes fast does the tower clock run?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "clock",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many minutes fast does the tower clock run?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "bridge",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What happened to the Tanner's Bridge in the spring flood?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "bridge",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What happened to the Tanner's Bridge in the spring flood?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "bridge",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What happened to the Tanner's Bridge in the spring flood?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "theatre",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do actors at the Copper Playhouse not wear on stage?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "theatre",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do actors at the Copper Playhouse not wear on stage?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "theatre",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do actors at the Copper Playhouse not wear on stage?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "medicine",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do apothecaries grind blue lichen into?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "medicine",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do apothecaries grind blue lichen into?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "medicine",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do apothecaries grind blue lichen into?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "army",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "Why did the Ninth Regiment mutiny?",
+      "search": "words",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "army",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "Why did the Ninth Regiment mutiny?",
+      "search": "meaning",
+      "top1": true,
+      "top5": true
+    },
+    {
+      "answer": "army",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "Why did the Ninth Regiment mutiny?",
+      "search": "hybrid",
+      "top1": true,
+      "top5": true
+    }
+  ]
+}

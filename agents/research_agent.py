@@ -57,6 +57,9 @@ def run_research_agent(state: NovelState) -> NovelState:
             {"$and": [{"novel_id": novel_id}, {"kind": "reference_document"}]}, limit=1
         ))
     if has_documents:
+        # Large uploads are still being embedded for a while after the request returns.
+        from memory.factory import get_vector_store
+        get_vector_store().finish_indexing(timeout=120)
         chapter = next((c for c in outline.chapters if c.number == chapter_num), None) if outline else None
         query = f"{chapter.objective} {spec.raw_prompt[:500]}" if chapter else spec.title
 

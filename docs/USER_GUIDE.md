@@ -22,19 +22,23 @@ Use the browser workspace to create a novel, manage approvals, edit scenes and c
 
 ![Outline with the generated plan and its pending approval](images/04-planning-review.png)
 
+If a scene still misses its quality target after the last revision, the job pauses and saves the strongest draft with a **Needs attention** mark. The panel shows the scores and the serious findings. Choose **Accept this draft**, enter instructions and choose **Revise again**, or choose **End job**. To let long runs continue without you, open **Settings**, then **Generation**, and choose **Keep the best draft and flag it**.
+
+If generation fails, the panel shows the cause, also after you reopen the novel. Fix the cause and choose **Retry** to continue from the last saved step.
+
 The job panel shows the current stage. A completed job leaves the manuscript available for editing and export.
 
 ## Manage references
 
 1. Open **References**, choose a supported file, and select **Upload reference**. Supported formats are TXT, Markdown, PDF, DOCX, and EPUB. PDF ingestion requires extractable text. [Reference upload](images/15-reference-upload.png)
-2. Wait for indexing, enter terms in **Search references**, and choose **Search**. Results show matching passages. The default index favors shared terms, so use wording from the source when possible. [Reference search](images/16-reference-search.png)
+2. Wait for indexing, enter terms in **Search references**, and choose **Search**. Results show matching passages. Search matches words as soon as the upload finishes. Matching by meaning follows once background indexing completes. [Reference search](images/16-reference-search.png)
 3. Use **Reindex** to retry indexing or **Delete reference** to remove a file and its index entries.
 
 ![Indexed demo reference and search result in the reference library](images/16-reference-search.png)
 
 ## Edit, restore, and regenerate scenes
 
-1. Open **Manuscript** and select a scene. Edit **Scene prose** and choose **Save scene**. With **Autosave** enabled, the workspace saves after a brief pause. A successful save creates a new scene version. [Manuscript editor](images/07-manuscript-editor.png)
+1. Open **Manuscript** and select a scene. Edit **Scene prose** and choose **Save scene**. With **Autosave** enabled, the workspace saves after a brief pause. The app asks before it discards unsaved edits. A successful save creates a new scene version. [Manuscript editor](images/07-manuscript-editor.png)
 2. Open **Version history** and expand an older version to compare it with the current scene. Choose **Restore as a new version** to bring back that prose while retaining history. [Version history](images/08-version-history.png)
 3. For an AI revision, save any draft edits and write a **Scene revision request**. Choose **Regenerate this scene**. The job targets the selected scene and the workspace reloads its saved result. [Targeted revision](images/09-targeted-revision.png)
 
@@ -44,7 +48,7 @@ The job panel shows the current stage. A completed job leaves the manuscript ava
 
 1. During planning review or after generation, open **Story Bible**. Choose **Edit world** to change locations, rules, factions, or history. Choose **Edit** next to a character to change their profile, relationships, or starting knowledge. Save the edit. [World editor](images/10-edit-world.png) and [character editor](images/11-edit-character.png)
 2. A canon edit or an edit to earlier prose can make later scenes depend on stale facts. These scenes are marked **Needs review**, and their prose and version history are preserved. Affected facts are withdrawn from the derived timeline and index. [Pending review](images/12-continuity-pending.png)
-3. After generation, select **Recheck continuity**. The configured criticism model reviews saved prose in order. If it reports a conflict, the review stops there and leaves affected later scenes pending. [Conflict with downstream scenes pending](images/13-continuity-conflict.png)
+3. After generation, select **Recheck continuity**. The configured criticism model reviews saved prose in order. It checks sentences that name the character, and sentences that refer to the character with a pronoun when the profile settles which pronoun applies. If it reports a conflict, the review stops there and leaves affected later scenes pending. [Conflict with downstream scenes pending](images/13-continuity-conflict.png)
 4. Correct the contradictory prose or canon, save, and run the recheck again. When the review succeeds, the pending list clears and the timeline uses the reviewed facts. [Cleared continuity review](images/14-continuity-cleared.png)
 
 ![Story Bible with one proven continuity conflict and five later scenes pending](images/13-continuity-conflict.png)

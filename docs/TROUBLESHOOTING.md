@@ -38,9 +38,11 @@ Use these checks to identify common setup, job, model, and export issues.
 | Approval is stale | Refresh job state and use the current approval. |
 | Scene edit conflicts with a newer version | Reload the scene to view the current version before applying your changes. |
 | Continuity stops on a conflict | Inspect the two quoted passages, correct the contradictory prose or canon, then rerun continuity. |
+| Generation failed | Reopen the novel to read the cause. Fix it, then choose **Retry** to continue from the last saved step. |
+| A job waits at a quality review | The scene missed its target after the last revision. Accept it, ask for another revision, or end the job. Lower the target or choose **Keep the best draft and flag it** in Settings if this happens often with a small model. |
 | Ollama calls fail | Check reachability, the installed model ID, the worker's memory headroom, and the configured timeout. |
-| Indexed document returns no results | Check indexing status and try terms from the source. Default embeddings use lexical overlap. |
-| PDF export fails | Set `NOVEL_PDF_FONT` to a readable TrueType font that covers the manuscript's characters. |
+| Indexed document returns no results | Check indexing status and try terms from the source. A large upload is searchable by words at once and by meaning after background indexing. If the log says semantic search is unavailable, check network access for the one-time model download. |
+| PDF export fails | The message lists the characters that no installed font covers. Install a font for that script, or set `NOVEL_PDF_FONT` or `NOVEL_PDF_FALLBACK_FONTS`. |
 | Redis tests skip | Start an isolated Redis listener on localhost port 6379. Deterministic writing uses the SQL job queue. |
 | Compose cannot reach an engine | Check `docker info` and the active Docker context before rerunning Compose. |
 

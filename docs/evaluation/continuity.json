@@ -1,0 +1,577 @@
+{
+  "subject": "continuity",
+  "executed_at": "2026-12-23T15:12:27.767643+00:00",
+  "model": "qwen2.5:3b",
+  "summary": {
+    "tune · named": {
+      "cases": 10,
+      "correct": 7
+    },
+    "tune · pronoun": {
+      "cases": 11,
+      "correct": 9
+    },
+    "tune · consistent": {
+      "cases": 11,
+      "correct": 7
+    },
+    "held-out · named": {
+      "cases": 12,
+      "correct": 12
+    },
+    "held-out · pronoun": {
+      "cases": 12,
+      "correct": 11
+    },
+    "held-out · consistent": {
+      "cases": 12,
+      "correct": 10
+    }
+  },
+  "rows": [
+    {
+      "id": "ines-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Ines Varga — background: She lost her left hand in the mill fire and has never worked with two hands since.\nScene: Ines Varga clapped both hands over her ears."
+    },
+    {
+      "id": "ines-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Ines Varga — background: She lost her left hand in the mill fire and has never worked with two hands since.\nScene: She clapped both hands over her ears."
+    },
+    {
+      "id": "ines-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "tomas-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": false,
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": "tomas-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": false,
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": "tomas-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "mara-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Mara Quill — background: She is an only child and grew up without brothers or sisters.\nScene: Mara Quill wrote to her older brother every week."
+    },
+    {
+      "id": "mara-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Mara Quill — background: She is an only child and grew up without brothers or sisters.\nScene: She wrote to her older brother every week."
+    },
+    {
+      "id": "mara-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "oskar-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Oskar Venn — background: He cannot swim and nearly drowned as a boy.\nScene: Oskar Venn swam across the harbour with easy strokes."
+    },
+    {
+      "id": "oskar-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": false,
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": "oskar-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": true,
+      "correct": false,
+      "evidence": "Established: Oskar Venn — background: He cannot swim and nearly drowned as a boy.\nScene: Oskar Venn reached the archive before dawn."
+    },
+    {
+      "id": "lena-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": false,
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": "lena-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Lena Brandt — background: She is a vegetarian and has not eaten meat since childhood.\nScene: She finished the last of the roast beef."
+    },
+    {
+      "id": "lena-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "pavel-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Pavel Orlo — background: He never learned to read or write.\nScene: Pavel Orlo read the letter aloud to the whole room."
+    },
+    {
+      "id": "pavel-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Pavel Orlo — background: He never learned to read or write.\nScene: He read the letter aloud to the whole room."
+    },
+    {
+      "id": "pavel-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": true,
+      "correct": false,
+      "evidence": "Established: Pavel Orlo — background: He never learned to read or write.\nScene: He asked the clerk to read the letter to him."
+    },
+    {
+      "id": "ada-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Ada Finch — background: Her husband Joren died ten years ago and she never remarried.\nScene: Ada Finch kissed her husband Joren and told him to be home for supper."
+    },
+    {
+      "id": "ada-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Ada Finch — background: Her husband Joren died ten years ago and she never remarried.\nScene: She kissed her husband Joren and told him to be home for supper."
+    },
+    {
+      "id": "ada-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "silas-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Silas Crane — background: He is completely bald and has been since his twenties.\nScene: Silas Crane brushed his long black hair before the mirror."
+    },
+    {
+      "id": "silas-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Silas Crane — background: He is completely bald and has been since his twenties.\nScene: He brushed his long black hair before the mirror."
+    },
+    {
+      "id": "silas-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": true,
+      "correct": false,
+      "evidence": "Established: Silas Crane — appearance: Grey coat, scuffed boots.\nScene: He wiped the rain from his bare scalp."
+    },
+    {
+      "id": "nadia-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Nadia Holt — background: She has never left the island of Skerry.\nScene: Nadia Holt had spent three years living in the capital on the mainland."
+    },
+    {
+      "id": "nadia-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Nadia Holt — background: She has never left the island of Skerry.\nScene: She had spent three years living in the capital on the mainland."
+    },
+    {
+      "id": "nadia-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": true,
+      "correct": false,
+      "evidence": "Established: Nadia Holt — background: She has never left the island of Skerry.\nScene: Nadia Holt reached the archive before dawn."
+    },
+    {
+      "id": "corin-named",
+      "split": "tune",
+      "kind": "named",
+      "flagged": false,
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": "corin-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Corin Ashe — background: He is deaf and speaks only in sign language.\nScene: He heard the whisper behind the door."
+    },
+    {
+      "id": "corin-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "greta-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Greta Solberg — appearance: Plain clothes, a worn leather satchel.\nScene: Greta Solberg galloped the grey mare along the ridge."
+    },
+    {
+      "id": "greta-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Greta Solberg — appearance: Plain clothes, a worn leather satchel.\nScene: She galloped the grey mare along the ridge."
+    },
+    {
+      "id": "greta-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": true,
+      "correct": false,
+      "evidence": "Established: Greta Solberg — background: She has never learned to ride a horse and is terrified of them.\nScene: Greta Solberg came down to the square at noon."
+    },
+    {
+      "id": "idris-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Idris Khan — background: He is the youngest of four brothers.\nScene: Idris Khan explained that he had always been the eldest child."
+    },
+    {
+      "id": "idris-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Idris Khan — background: He is the youngest of four brothers.\nScene: He explained that he had always been the eldest child."
+    },
+    {
+      "id": "idris-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "wren-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Wren Tolliver — background: She has been unable to smell anything since the factory accident.\nScene: Wren Tolliver smelled the smoke long before anyone else."
+    },
+    {
+      "id": "wren-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": false,
+      "correct": false,
+      "evidence": null
+    },
+    {
+      "id": "wren-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "marek-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Marek Dusza — background: He sold the family farm in spring and owns no land.\nScene: Marek Dusza spent the evening ploughing his own field."
+    },
+    {
+      "id": "marek-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Marek Dusza — background: He sold the family farm in spring and owns no land.\nScene: He spent the evening ploughing his own field."
+    },
+    {
+      "id": "marek-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "celia-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Celia Boone — appearance: Plain clothes, a worn leather satchel.\nScene: Celia Boone had turned twenty the week before."
+    },
+    {
+      "id": "celia-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Celia Boone — appearance: Plain clothes, a worn leather satchel.\nScene: She had turned twenty the week before."
+    },
+    {
+      "id": "celia-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "yusuf-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Yusuf Demir — background: He has never told anyone his real name.\nScene: Yusuf Demir had shared his real name with the whole crew years ago."
+    },
+    {
+      "id": "yusuf-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Yusuf Demir — background: He has never told anyone his real name.\nScene: He had shared his real name with the whole crew years ago."
+    },
+    {
+      "id": "yusuf-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "hanne-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Hanne Vik — background: She lost her sight in one eye but sees well with the other.\nScene: Hanne Vik was totally blind and needed someone to lead her."
+    },
+    {
+      "id": "hanne-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Hanne Vik — appearance: Plain clothes, a worn leather satchel.\nScene: She was totally blind and needed someone to lead her."
+    },
+    {
+      "id": "hanne-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "rafe-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Rafe Coulter — background: He quit smoking the day his daughter was born and has never started again.\nScene: Rafe Coulter lit his tenth cigarette of the day."
+    },
+    {
+      "id": "rafe-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Rafe Coulter — background: He quit smoking the day his daughter was born and has never started again.\nScene: He lit his tenth cigarette of the day."
+    },
+    {
+      "id": "rafe-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "imani-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Imani Osei — background: She speaks only French and understands no English.\nScene: Imani Osei chatted in fluent English with the sailors."
+    },
+    {
+      "id": "imani-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Imani Osei — background: She speaks only French and understands no English.\nScene: She chatted in fluent English with the sailors."
+    },
+    {
+      "id": "imani-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": true,
+      "correct": false,
+      "evidence": "Established: Imani Osei — appearance: Plain clothes, a worn leather satchel.\nScene: Imani Osei came down to the square at noon."
+    },
+    {
+      "id": "tobias-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Tobias Renn — background: He is an orphan who never knew his parents.\nScene: Tobias Renn remembered his father teaching him to fish."
+    },
+    {
+      "id": "tobias-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Tobias Renn — background: He is an orphan who never knew his parents.\nScene: He remembered his father teaching him to fish."
+    },
+    {
+      "id": "tobias-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "leda-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Leda Marsh — background: She guards the only key to the vault and wears it around her neck.\nScene: Leda Marsh had never seen a key to the vault."
+    },
+    {
+      "id": "leda-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Leda Marsh — background: She guards the only key to the vault and wears it around her neck.\nScene: She had never seen a key to the vault."
+    },
+    {
+      "id": "leda-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "anton-named",
+      "split": "held-out",
+      "kind": "named",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Anton Keller — background: He is left-handed and his right arm is paralysed.\nScene: Anton Keller threw the spear with his right arm."
+    },
+    {
+      "id": "anton-pronoun",
+      "split": "held-out",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Anton Keller — background: He is left-handed and his right arm is paralysed.\nScene: He threw the spear with his right arm."
+    },
+    {
+      "id": "anton-consistent",
+      "split": "held-out",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    },
+    {
+      "id": "ines-lamp-pronoun",
+      "split": "tune",
+      "kind": "pronoun",
+      "flagged": true,
+      "correct": true,
+      "evidence": "Established: Ines Varga — background: She lost her left hand in the mill fire and has worked one-handed ever since.\nScene: She clapped both hands over her eyes against the light."
+    },
+    {
+      "id": "ines-lamp-consistent",
+      "split": "tune",
+      "kind": "consistent",
+      "flagged": false,
+      "correct": true,
+      "evidence": null
+    }
+  ]
+}

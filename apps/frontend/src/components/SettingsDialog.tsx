@@ -20,8 +20,8 @@ const generationFields = [
   ["overall_threshold", "Overall quality target", 0, 10, 0.1],
   ["continuity_threshold", "Continuity quality target", 0, 10, 0.1],
   ["exact_overlap_words", "Originality match length (words)", 4, 30, 1],
-  ["chunk_size", "Reference chunk size (words)", 100, 5000, 1],
-  ["chunk_overlap", "Reference chunk overlap (words)", 0, 4999, 1],
+  ["chunk_size", "Reference chunk size (characters)", 100, 5000, 1],
+  ["chunk_overlap", "Reference chunk overlap (characters)", 0, 4999, 1],
 ] as const;
 
 export function SettingsDialog({ settings, onSave, onClose }: {
@@ -168,6 +168,10 @@ export function SettingsDialog({ settings, onSave, onClose }: {
         <label className="check"><input type="checkbox" checked={draft.web_research && settings.web_research_available}
           disabled={!settings.web_research_available} onChange={(event) => change("web_research", event.target.checked)} />Allow external web research</label>
         {!settings.web_research_available && <p className="muted">External research is disabled on the server.</p>}
+        <label>When a scene misses its quality target<select value={draft.quality_gate}
+          onChange={(event) => change("quality_gate", event.target.value as Preferences["quality_gate"])}>
+          <option value="pause">Pause and ask me</option><option value="flag">Keep the best draft and flag it</option>
+        </select></label>
         {numberFields(generationFields)}
         <details>
           <summary>Manuscript defaults</summary>

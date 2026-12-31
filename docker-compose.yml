@@ -7,6 +7,8 @@ x-backend: &backend
     dockerfile: docker/api/Dockerfile
   environment: &backend-env
     NOVEL_DATA_DIR: /data
+    NOVEL_EMBEDDING: ${NOVEL_EMBEDDING:-hybrid}
+    NOVEL_MODEL_CACHE: /data/models
     NOVEL_WORKER_MODE: external
     NOVEL_LLM_MODE: ${NOVEL_LLM_MODE:-demo}
     NOVEL_AUTH_SECRET: ${NOVEL_AUTH_SECRET:-}

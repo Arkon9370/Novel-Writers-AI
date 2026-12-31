@@ -4,7 +4,7 @@ A browser and command-line workspace for planning, drafting, reviewing, and expo
 
 ## Project status
 
-**Stage** Active development, version 0.6.0. **Last updated** December 10, 2026.
+**Stage** Active development, version 0.6.0. **Last updated** December 23, 2026.
 
 | Feature | Status | Notes |
 | --- | --- | --- |
@@ -12,8 +12,10 @@ A browser and command-line workspace for planning, drafting, reviewing, and expo
 | Planning, chapter, and final reviews | Completed | Review gates and restart recovery were exercised in the demo. |
 | Scene editing, version history, and targeted revision | Completed | Acceptance tests verified manual edits, restores, and preservation of unrelated scenes. |
 | Story Bible editing and continuity recheck | Completed | Demo and live Ollama checks verified downstream flagging, conflict stops, and recovery. |
-| Reference upload, indexing, search, and MCP tools | Completed | Verified in browser and API acceptance tests. Default search uses lexical matching. |
+| Reference upload, indexing, search, and MCP tools | Completed | Verified in browser and API acceptance tests. Default search combines word matching with a local MiniLM model. |
 | Markdown, TXT, DOCX, PDF, and EPUB export | Completed | The API acceptance test opened or parsed all five formats. |
+| Quality review, revision, and failed-job retry | Completed | Verified in Chromium and in a local Ollama run that was interrupted and resumed. |
+| Contradiction detection | In Progress | Found 23 of 24 held-out contradictions with `qwen2.5:3b` and wrongly flagged 2 of 12 consistent scenes. [Results](docs/evaluation/accuracy.md) |
 | Workspace settings and local Ollama | Completed | Settings and theme were tested in Chromium. Local model generation and recheck were verified with selected Qwen models. |
 | OpenAI, Anthropic, live hybrid routing, and external research | In Progress | Implemented. Live hosted-provider generation and mixed-provider routing are to be confirmed. |
 | Deployment and recovery operations | In Progress | Compose configuration was validated. A fresh image build, hosted deployment, and restore drill are to be confirmed. |
@@ -55,7 +57,9 @@ The deterministic demo validates application behavior. Its fixture prose and sco
 - Generate a specification, outline, characters, world details, and multiple scenes per chapter. Select requirements, planning, chapter, or final approval checkpoints.
 - Edit and save scenes, compare versions, restore an earlier version, and request a revision of a selected scene.
 - Edit character and world records, then recheck continuity in manuscript order. A conflict stops the review and keeps affected later scenes pending.
-- Upload TXT, Markdown, PDF, DOCX, or EPUB references and search the project-scoped index.
+- Upload TXT, Markdown, PDF, DOCX, or EPUB references and search the project-scoped index by wording or by meaning.
+- Set a quality target. A revision edits the strongest draft, and a scene that still misses the target waits for your decision.
+- Retry a failed generation from its last saved step.
 - Use the offline demo, a local Ollama model, a configured hosted provider, or per-agent hybrid routing.
 - Export the current manuscript as Markdown, TXT, DOCX, PDF, or EPUB.
 
@@ -349,7 +353,10 @@ The backend loads `.env` from the repository root. Use `config.yaml` for server 
 | `MCP_KNOWLEDGE_SERVER_URL`, `MCP_STORY_SERVER_URL`, `MCP_RESEARCH_SERVER_URL`, `MCP_UTILITY_SERVER_URL` | For remote tool transport | Unset, uses stdio | Private streamable HTTP endpoints for the listed MCP servers. |
 | `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT` | No | `stdio`, `0.0.0.0`, `8000` | Transport and listener settings when starting an MCP tool server. |
 | `NOVEL_PDF_FONT` | If the default font is unavailable | `/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf` | Unicode TrueType font for PDF exports. |
-| `NOVEL_EVAL_DIR` | No | `evaluation/runs/` | Destination for benchmark reports. |
+| `NOVEL_PDF_FALLBACK_FONTS` | If the system font list lacks a script you use | Fonts found through `fc-list` | Extra font files for characters the main PDF font lacks, separated by `:` (`;` on Windows). |
+| `NOVEL_EMBEDDING` | No | `hybrid` | `hybrid` downloads an 80 MB MiniLM model once and searches by words and meaning. `hashing` stays offline and matches words only. |
+| `NOVEL_MODEL_CACHE` | No | `~/.cache/chroma/onnx_models`, or `/data/models` in Compose | Directory for the downloaded search model. |
+| `NOVEL_EVAL_DIR` | No | `evaluation/runs/` | Destination for benchmark and evaluation reports. |
 
 Keep credentials in server-side environment settings. Configuration examples use placeholders. For test-only environment variables, see [Testing](docs/TESTING.md#test-environment).
 
@@ -433,7 +440,7 @@ Run the browser suite after installing Chromium for Playwright.
 npm --prefix apps/frontend run test:e2e
 ```
 
-Run `make benchmark` for the deterministic benchmark. A fresh browser install, container image build, or model download may need substantial bandwidth. The [testing guide](docs/TESTING.md) covers browser installation, PostgreSQL, Redis, and opt-in live Ollama checks. The [test report](docs/TEST_REPORT.md) separates fresh audit results from historical tests.
+Run `make benchmark` to check the workflow with the demo provider. Run `make evaluate` to measure reference search, and `make evaluate-continuity` to measure contradiction detection with your configured model. A fresh browser install, container image build, or model download may need substantial bandwidth. The [testing guide](docs/TESTING.md) covers browser installation, PostgreSQL, Redis, and opt-in live Ollama checks. The [test report](docs/TEST_REPORT.md) separates fresh audit results from historical tests.
 
 ## Troubleshooting
 
@@ -442,7 +449,7 @@ Run `make benchmark` for the deterministic benchmark. A fresh browser install, c
 | Workspace cannot reach the API | Check `/ready` on the backend and verify `API_INTERNAL_URL`. |
 | Job stays queued | Verify that an embedded worker is enabled or start the external worker against the same storage. |
 | Ollama model is unavailable | Verify the selected model is installed and that the worker can reach the Ollama endpoint. |
-| PDF export fails | Check that the configured TrueType font exists and covers the manuscript's characters. |
+| PDF export fails | The message lists any characters that no installed font covers. Install a font for that script or set `NOVEL_PDF_FALLBACK_FONTS`. |
 | Compose cannot connect | Check `docker info` and the active Docker context. |
 
 See the [troubleshooting guide](docs/TROUBLESHOOTING.md) for diagnostics and recovery steps.
@@ -469,7 +476,7 @@ A formal contribution policy is **To be confirmed**.
 
 ### Licence
 
-To be confirmed.
+Released under the [MIT License](LICENSE).
 
 ### Acknowledgements
 

@@ -28,23 +28,21 @@ def save_report(report: BenchmarkReport) -> tuple[str, str]:
 
 
 def render_markdown(report: BenchmarkReport) -> str:
-    lines = ["# Evaluation Benchmark Report", ""]
+    lines = ["# Workflow Check Report", ""]
     lines.append(f"Executed {report.executed_at} in **{report.mode}** mode.")
     lines.append(f"Dataset SHA-256 `{report.dataset_sha256}`.")
     lines.append("Model routes " + ", ".join(f"{role} · {model}" for role, model in report.models.items()))
     lines.append("")
-    lines.append(f"**Task success rate:** {report.task_success_rate:.0%} ({sum(1 for r in report.results if r.agent.task_success)}/{len(report.results)})")
+    lines.append(f"**Tasks with every check passing:** {report.task_success_rate:.0%} ({sum(1 for r in report.results if r.agent.task_success)}/{len(report.results)})")
     lines.append(f"**Average latency:** {report.avg_latency_seconds:.2f}s per task")
     if report.avg_overall_quality is not None:
-        lines.append(f"**Average overall quality score:** {report.avg_overall_quality:.2f}/10")
+        lines.append(f"**Average self-assessed quality:** {report.avg_overall_quality:.2f}/10")
     lines.append("")
     lines.append(
-        "> Quality scores are produced by the Quality Judge agent against "
-        "whatever LLM provider is configured. With the default MockProvider "
-        "(no live model access), these scores validate that the scoring/"
-        "aggregation/reporting pipeline itself works end to end -- they are "
-        "not a measurement of real prose quality. Point this at a real model "
-        "provider for scores that mean something about writing quality."
+        "> These checks show whether the workflow behaves correctly. They do not measure writing quality. "
+        + ("Demo mode returns fixed text and scores, so this report leaves quality out. " if report.mode == "demo" else
+           "The quality column is the configured model's opinion of its own drafts. ")
+        + "Run `python -m evaluation.quality` for accuracy against labelled answers."
     )
     lines.append("")
 
@@ -72,9 +70,11 @@ def render_markdown(report: BenchmarkReport) -> str:
         lines.append(f"- Revision count: {r.system.revision_count}")
         if r.agent.tool_calls_attempted:
             lines.append(f"- Tool call success rate: {r.agent.tool_call_success_rate:.0%}")
-        if r.novel:
+        lines.extend(f"- {name.replace('_', ' ').capitalize()}: {'passed' if passed else 'FAILED'}"
+                     for name, passed in r.agent.checks.items())
+        if r.novel and r.novel.avg_overall:
             lines.append(
-                f"- Quality: plot={r.novel.avg_plot_coherence:.1f} "
+                f"- Self-assessed quality: plot={r.novel.avg_plot_coherence:.1f} "
                 f"character={r.novel.avg_character_consistency:.1f} "
                 f"continuity={r.novel.avg_continuity:.1f} "
                 f"pacing={r.novel.avg_pacing:.1f} "

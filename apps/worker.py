@@ -14,6 +14,7 @@ from config.preferences import Preferences, current_preferences
 from graph.checkpoints import checkpoint_path, get_checkpointer
 from graph.regeneration import apply_feedback
 from graph.workflow import build_compiled_graph
+from llm.provider import LLMError
 from llm.usage import BudgetExceeded, job_context
 from memory import jobs, sql_store as db
 from memory.factory import get_story_bible
@@ -27,7 +28,7 @@ _stop = Event()
 def _persist_scene(novel, state, draft):
     chapter = state["story_outline"].chapters[draft.chapter - 1]
     return db.upsert_chapter_scene(novel.id, chapter.number, chapter.title, chapter.objective,
-                            draft.scene, draft.prose, draft.word_count, draft.quality_overall)
+                            draft.scene, draft.prose, draft.word_count, draft.quality_overall, draft.quality_status)
 
 
 def _sync_generation(novel, state) -> None:
@@ -105,6 +106,11 @@ def _generate(job, novel, graph, config) -> None:
     _sync_generation(novel, snapshot.values)
     review = _review(snapshot)
     if review:
+        if review.value.get("stage") == "quality":
+            # The author needs to read the draft before deciding, so save it with its flag.
+            best = snapshot.values["best_draft"]
+            _persist_scene(novel, snapshot.values, best.model_copy(update={
+                "quality_overall": snapshot.values["best_score"].overall, "quality_status": "needs_attention"}))
         _wait_for_approval(job, review)
     elif snapshot.values.get("approval_rejected"):
         jobs.finish(job.id, "cancelled", "cancelled", detail)
@@ -229,7 +235,8 @@ def drain_queue() -> None:
                         _revise(job, novel, graph, config)
             except Exception as exc:
                 logger.error("Job %s failed (%s)", job.id, type(exc).__name__)
-                message = str(exc) if isinstance(exc, BudgetExceeded) else f"Job failed ({type(exc).__name__})."
+                # These two carry messages written for the author. Others may quote private content.
+                message = str(exc) if isinstance(exc, (BudgetExceeded, LLMError)) else f"Job failed ({type(exc).__name__})."
                 jobs.finish(job.id, "failed", "failed" if job.kind == "generation" else "done",
                             {"novel_id": job.novel_id, "error": message})
             finally:

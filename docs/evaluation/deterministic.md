@@ -1,43 +1,24 @@
-# Evaluation benchmark report
+# Workflow Check Report
 
-This report records the benchmark run and the resulting task measurements.
+Executed 2026-12-23T14:26:39.538936+00:00 in **demo** mode.
+Dataset SHA-256 `383bab000e8dd45a5e00f6f2860e25b61f42d8f8fd2a43873e4650b22dba22f0`.
+Model routes planning · MockProvider, writing · MockProvider, criticism · MockProvider, classification · MockProvider
 
-## Table of contents
+**Tasks with every check passing:** 100% (6/6)
+**Average latency:** 3.74s per task
 
-1. [Run summary](#run-summary)
-2. [Results by task](#results-by-task)
-3. [Per-task detail](#per-task-detail)
-4. [Related documents](#related-documents)
-
-## Run summary
-
-Executed 2026-12-04T12:43:45.278162+00:00 in **demo** mode.
-Dataset SHA-256 `ebe19cb22f859c5c8f538de2d5a1445471c852a29ab17bff8e21b281166556f4`.
-**Model routes**
-
-| Role | Provider |
-| --- | --- |
-| Planning | MockProvider |
-| Writing | MockProvider |
-| Criticism | MockProvider |
-| Classification | MockProvider |
-
-**Task success rate:** 100% (6/6)
-**Average latency:** 1.31s per task
-**Average overall quality score:** 8.40/10
-
-The configured Quality Judge generated these scores. With MockProvider, they measure scoring and reporting behavior in the deterministic fixture. Live writing quality requires a separate provider evaluation.
+> These checks show whether the workflow behaves correctly. They do not measure writing quality. Demo mode returns fixed text and scores, so this report leaves quality out. Run `python -m evaluation.quality` for accuracy against labelled answers.
 
 ## Results by task
 
-| Task | Category | Success | Chapters | Latency (s) | Overall quality | Notes |
+| Task | Category | Success | Chapters | Latency (s) | Overall Quality | Notes |
 |---|---|---|---|---|---|---|
-| basic_fantasy | novel_generation | Passed | 3 | 1.47 | 8.40 |  |
-| basic_scifi | novel_generation | Passed | 3 | 0.79 | 8.40 |  |
-| with_reference_docs | reference_document | Passed | 2 | 2.60 | 8.40 |  |
-| revision_workflow | revision | Passed | 3 | 0.82 | 8.40 |  |
-| continuity_stress | continuity | Passed | 5 | 1.45 | 8.40 |  |
-| checkpoint_recovery | resilience | Passed | 3 | 0.70 | 8.40 | checkpoint_recovered=True |
+| basic_fantasy | novel_generation | ✅ | 3 | 15.54 | - |  |
+| basic_scifi | novel_generation | ✅ | 3 | 0.73 | - |  |
+| with_reference_docs | reference_document | ✅ | 2 | 3.09 | - |  |
+| revision_workflow | revision | ✅ | 3 | 0.97 | - |  |
+| continuity_stress | continuity | ✅ | 5 | 1.14 | - |  |
+| checkpoint_recovery | resilience | ✅ | 3 | 0.99 | - | checkpoint_recovered=True |
 
 ## Per-task detail
 
@@ -45,53 +26,84 @@ The configured Quality Judge generated these scores. With MockProvider, they mea
 Simple novel generation, no reference documents
 - Success: True
 - Nodes executed: 42
-- Model calls: 29
+- Model calls: 32
 - Revision count: 0
-- Quality: plot=8.5 character=8.7 continuity=9.0 pacing=8.2 dialogue=7.9 style=8.4 factuality=9.0 originality=8.0
+- Tool call success rate: 100%
+- Requested chapters written: passed
+- Every scene judged: passed
+- Protagonist and antagonist distinct: passed
+- Story bible covers every scene: passed
+- Workflow finished: passed
 
 ### basic_scifi (novel_generation)
 Different genre, tests genre-adaptive story architecture
 - Success: True
 - Nodes executed: 42
-- Model calls: 29
+- Model calls: 32
 - Revision count: 0
-- Quality: plot=8.5 character=8.7 continuity=9.0 pacing=8.2 dialogue=7.9 style=8.4 factuality=9.0 originality=8.0
+- Tool call success rate: 100%
+- Requested chapters written: passed
+- Every scene judged: passed
+- Protagonist and antagonist distinct: passed
+- Story bible covers every scene: passed
+- Workflow finished: passed
 
 ### with_reference_docs (reference_document)
 Novel generation with an ingested worldbuilding reference document, checks the Research Agent retrieves and cites it
 - Success: True
 - Nodes executed: 31
-- Model calls: 21
+- Model calls: 23
 - Revision count: 0
-- Tool calls succeeded: 2 of 2
-- Quality: plot=8.5 character=8.7 continuity=9.0 pacing=8.2 dialogue=7.9 style=8.4 factuality=9.0 originality=8.0
+- Tool call success rate: 100%
+- Requested chapters written: passed
+- Every scene judged: passed
+- Protagonist and antagonist distinct: passed
+- Story bible covers every scene: passed
+- Reference passage cited: passed
+- Retrieved through mcp: passed
+- Workflow finished: passed
 
 ### revision_workflow (revision)
 Generate then submit feedback targeting one chapter, checks selective regeneration and that untouched chapters are unchanged
 - Success: True
 - Nodes executed: 42
-- Model calls: 38
+- Model calls: 42
 - Revision count: 0
-- Quality: plot=8.5 character=8.7 continuity=9.0 pacing=8.2 dialogue=7.9 style=8.4 factuality=9.0 originality=8.0
+- Tool call success rate: 100%
+- Requested chapters written: passed
+- Every scene judged: passed
+- Protagonist and antagonist distinct: passed
+- Story bible covers every scene: passed
+- Feedback targets named chapter: passed
+- Targeted scenes rewritten: passed
+- Other scenes unchanged: passed
+- Workflow finished: passed
 
 ### continuity_stress (continuity)
 Longer chapter count to stress-test character-state persistence across many chapters
 - Success: True
 - Nodes executed: 64
-- Model calls: 45
+- Model calls: 50
 - Revision count: 0
-- Quality: plot=8.5 character=8.7 continuity=9.0 pacing=8.2 dialogue=7.9 style=8.4 factuality=9.0 originality=8.0
+- Tool call success rate: 100%
+- Requested chapters written: passed
+- Every scene judged: passed
+- Protagonist and antagonist distinct: passed
+- Story bible covers every scene: passed
+- Workflow finished: passed
 
 ### checkpoint_recovery (resilience)
 Simulates a crash mid-generation and measures whether resume completes without restarting from scratch
 - Success: True
 - Nodes executed: 42
-- Model calls: 29
+- Model calls: 33
 - Revision count: 0
-- Quality: plot=8.5 character=8.7 continuity=9.0 pacing=8.2 dialogue=7.9 style=8.4 factuality=9.0 originality=8.0
-
-## Related documents
-
-- [Matching JSON results](deterministic.json)
-- [Testing](../TESTING.md)
-- [Test and deployment report](../TEST_REPORT.md)
+- Tool call success rate: 100%
+- Saved work existed at crash: passed
+- Saved scenes unchanged: passed
+- Planning not repeated: passed
+- Requested chapters written: passed
+- Every scene judged: passed
+- Protagonist and antagonist distinct: passed
+- Story bible covers every scene: passed
+- Workflow finished: passed

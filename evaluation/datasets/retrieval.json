@@ -1,0 +1,270 @@
+{
+  "passages": [
+    {
+      "id": "harbor",
+      "text": "The harbour at Vell freezes from the first week of winter until the thaw. Ships bound for the capital wait at Orrin Point, eleven miles south."
+    },
+    {
+      "id": "currency",
+      "text": "Merchants of Vell settle debts in stamped salt bricks. Coins are accepted only by foreigners and by the tax office."
+    },
+    {
+      "id": "oath",
+      "text": "A lampkeeper swears never to speak a drowned person's name after sunset. Breaking the oath costs the keeper the post."
+    },
+    {
+      "id": "bells",
+      "text": "Three strokes of the north bell mean fire. A single long stroke means a child is missing."
+    },
+    {
+      "id": "queen",
+      "text": "Queen Isaude took the throne at fourteen, after fever carried off both of her brothers in one month."
+    },
+    {
+      "id": "library",
+      "text": "The library keeps its oldest maps in lead tubes, because the damp ruined the first collection."
+    },
+    {
+      "id": "wolves",
+      "text": "Wolves have not been seen in the Carrow hills since the great burning. Shepherds still pay the wolf tax out of habit."
+    },
+    {
+      "id": "medicine",
+      "text": "Apothecaries grind blue lichen into a paste that dulls pain. Taken for more than a week it steals the sense of taste."
+    },
+    {
+      "id": "bridge",
+      "text": "The Tanner's Bridge collapsed under the spring flood and was never rebuilt. Travellers cross by rope ferry."
+    },
+    {
+      "id": "marriage",
+      "text": "Couples in the uplands marry at a crossroads, and each brings a stone from the parents' hearth."
+    },
+    {
+      "id": "prison",
+      "text": "Prisoners in the Low Keep work the bellows. Good conduct earns them an hour in the walled garden."
+    },
+    {
+      "id": "army",
+      "text": "The Ninth Regiment mutinied when its wages were eight months late. Its banner has hung upside down ever since."
+    },
+    {
+      "id": "magic",
+      "text": "Glass remembers. A trained listener can hear the last words spoken beside a window, though the skill ruins the hearing within ten years."
+    },
+    {
+      "id": "food",
+      "text": "During the siege the city lived on eel broth and acorn bread. Older residents refuse to eat either."
+    },
+    {
+      "id": "school",
+      "text": "Children are taught to swim before they are taught to read, since every street in the lower town floods."
+    },
+    {
+      "id": "funeral",
+      "text": "The dead are carried out through a window rather than the door, so that they cannot find the way back in."
+    },
+    {
+      "id": "trade",
+      "text": "The guild of dyers guards the recipe for storm grey. An apprentice who sells it is banished for life."
+    },
+    {
+      "id": "weather",
+      "text": "A green sky before noon warns of hail. Farmers cover the vines with sailcloth when they see it."
+    },
+    {
+      "id": "theatre",
+      "text": "Actors at the Copper Playhouse wear no shoes on stage, in memory of the company that escaped the fire barefoot."
+    },
+    {
+      "id": "calendar",
+      "text": "The year has thirteen months. The last lasts five days, and no contract signed during it is binding."
+    },
+    {
+      "id": "horse",
+      "text": "Couriers ride mountain ponies, which are slower than coast horses but do not panic on ice."
+    },
+    {
+      "id": "clock",
+      "text": "The tower clock runs nine minutes fast. The council has voted twice against correcting it."
+    },
+    {
+      "id": "spy",
+      "text": "Agents of the southern court identify each other by ordering cold tea and leaving the spoon in the saucer."
+    },
+    {
+      "id": "orchard",
+      "text": "No one picks fruit from the convent orchard, where the plague victims were buried."
+    }
+  ],
+  "questions": [
+    {
+      "answer": "harbor",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "When can boats not dock because of ice?"
+    },
+    {
+      "answer": "currency",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "What do people use as money?"
+    },
+    {
+      "answer": "bells",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are townspeople warned that a building is burning?"
+    },
+    {
+      "answer": "library",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "How are ancient charts protected from moisture?"
+    },
+    {
+      "answer": "wolves",
+      "kind": "reworded",
+      "split": "tune",
+      "question": "Which predators disappeared from the region?"
+    },
+    {
+      "answer": "oath",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "What does a lampkeeper swear never to do after sunset?"
+    },
+    {
+      "answer": "queen",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "How old was Queen Isaude when she took the throne?"
+    },
+    {
+      "answer": "trade",
+      "kind": "shared words",
+      "split": "tune",
+      "question": "Which guild guards the recipe for storm grey?"
+    },
+    {
+      "answer": "medicine",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What remedy eases suffering, and what is its side effect?"
+    },
+    {
+      "answer": "bridge",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How do people get over the river now?"
+    },
+    {
+      "answer": "marriage",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Describe a wedding ceremony in the highlands."
+    },
+    {
+      "answer": "prison",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What reward do well-behaved inmates receive?"
+    },
+    {
+      "answer": "army",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why did the soldiers rebel?"
+    },
+    {
+      "answer": "magic",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How could someone overhear a conversation from the past?"
+    },
+    {
+      "answer": "food",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What did starving citizens eat while surrounded by the enemy?"
+    },
+    {
+      "answer": "school",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What is the first skill young pupils learn?"
+    },
+    {
+      "answer": "funeral",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "How is a corpse removed from a house?"
+    },
+    {
+      "answer": "weather",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What sign tells growers that a storm is coming?"
+    },
+    {
+      "answer": "theatre",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Why do performers go barefoot?"
+    },
+    {
+      "answer": "horse",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Which animals do messengers use on frozen trails?"
+    },
+    {
+      "answer": "spy",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "What secret signal do undercover operatives use?"
+    },
+    {
+      "answer": "orchard",
+      "kind": "reworded",
+      "split": "held-out",
+      "question": "Where were people who died of disease laid to rest?"
+    },
+    {
+      "answer": "calendar",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many months does the year have?"
+    },
+    {
+      "answer": "clock",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "How many minutes fast does the tower clock run?"
+    },
+    {
+      "answer": "bridge",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What happened to the Tanner's Bridge in the spring flood?"
+    },
+    {
+      "answer": "theatre",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do actors at the Copper Playhouse not wear on stage?"
+    },
+    {
+      "answer": "medicine",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "What do apothecaries grind blue lichen into?"
+    },
+    {
+      "answer": "army",
+      "kind": "shared words",
+      "split": "held-out",
+      "question": "Why did the Ninth Regiment mutiny?"
+    }
+  ]
+}

@@ -30,6 +30,10 @@ analysis = Analysis(
         # These implementations are loaded by name from configuration strings.
         "chromadb.api.rust",
         "chromadb.telemetry.product.posthog",
+        "chromadb.utils.embedding_functions.onnx_mini_lm_l6_v2",
+        "onnxruntime",
+        "tokenizers",
+        "uharfbuzz",
         "sqlalchemy.dialects.postgresql.psycopg2",
         "sqlalchemy.dialects.sqlite.pysqlite",
         "uvicorn.loops.asyncio",

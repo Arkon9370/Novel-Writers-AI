@@ -21,7 +21,7 @@ This document describes how the browser, API, worker, agent workflow, and storag
 | Model router | Chooses mock, Ollama, OpenAI, or Anthropic by effective mode and role. Structured model output is validated against application schemas. |
 | MCP tools | Provide fixed knowledge, story, research, and utility operations via stdio or private streamable HTTP. |
 | SQL and SQLite checkpoints | Store projects, manuscripts, job control, usage, and the graph's resume position. |
-| Story Bible and Chroma | Track canonical character and world facts and index reference passages and scene summaries. |
+| Story Bible and Chroma | Track canonical character and world facts and index reference passages and scene summaries. Search merges a word index with MiniLM vectors that a background thread adds. |
 
 See the [system diagram](../README.md#components) for connections between these components.
 
@@ -29,7 +29,7 @@ See the [system diagram](../README.md#components) for connections between these 
 
 1. The API accepts a premise, optional generation inputs, and review stages. It snapshots workspace preferences in the queued job.
 2. The worker writes the specification, outline, characters, and world details, then pauses at a selected planning checkpoint when applicable.
-3. For each scene, the graph retrieves relevant material, plans and drafts prose, runs critics and the quality judge, and can revise within its configured caps.
+3. For each scene, the graph retrieves relevant material, plans and drafts prose, runs critics and the quality judge, and can revise within its configured caps. A revision edits the strongest draft. A scene that still misses its target pauses for the author, or is flagged when `quality_gate` is `flag`.
 4. The worker saves scenes and fact provenance. Criticism runs sequentially, and the writer receives bounded summaries, relevant canon and research, and the current scene plan.
 5. A completed export reads the current saved scene versions. Version history remains available after edits and restores.
 

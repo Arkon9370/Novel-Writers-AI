@@ -8,6 +8,9 @@ regeneration for revision tasks, and a real simulated-crash-and-resume
 for the resilience task. Every number in the resulting report comes from
 an actual pipeline execution -- nothing here is a placeholder or
 estimate.
+
+A task passes only when every named check holds. The checks cover workflow
+behaviour. evaluation/quality.py measures retrieval and continuity accuracy.
 """
 from __future__ import annotations
 import json
@@ -19,6 +22,7 @@ from pathlib import Path
 
 from models.state import new_state
 from llm.router import execution_mode, get_provider
+from memory.factory import get_story_bible
 from utils.metrics import ExecutionCounters, execution_counters
 from graph.workflow import build_compiled_graph
 from graph.checkpoints import get_checkpointer
@@ -49,6 +53,7 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
     node_count = 0
     quality_scores = []
     checkpoint_recovered = None
+    checks: dict[str, bool] = {}
     final_state = None
     counters = ExecutionCounters()
     token = execution_counters.set(counters)
@@ -72,7 +77,6 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
             # reference-document tasks: ingest before generation
             if task.get("reference_files"):
                 from ingestion.pipeline import ingest_file
-                from memory.factory import get_story_bible
                 bible = get_story_bible(thread_id)
                 doc_ids = []
                 for fname in task["reference_files"]:
@@ -95,19 +99,33 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
                 with get_checkpointer() as checkpointer2:
                     pipeline2 = build_compiled_graph(checkpointer=checkpointer2)
                     snapshot_before = pipeline2.get_state(config)
-                    chapters_before = len(snapshot_before.values.get("completed_scenes", {}))
-                    for event in pipeline2.stream(None, config=config):
-                        observe(event)
+                    saved = dict(snapshot_before.values.get("completed_scenes", {}))
+                    resumed_nodes = [observe(event) for event in pipeline2.stream(None, config=config)]
                     final_state = pipeline2.get_state(config).values
-                    chapters_after = len(final_state.get("completed_scenes", {}))
-                    checkpoint_recovered = (
-                        final_state.get("workflow_status") == "done"
-                        and chapters_after >= chapters_before
-                    )
+                    after = final_state.get("completed_scenes", {})
+                    checks["saved_work_existed_at_crash"] = bool(saved)
+                    checks["saved_scenes_unchanged"] = all(after.get(key) == scene for key, scene in saved.items())
+                    checks["planning_not_repeated"] = "story_architect" not in resumed_nodes
+                    checkpoint_recovered = final_state.get("workflow_status") == "done" and all(checks.values())
             else:
                 for event in pipeline.stream(state, config=config):
                     observe(event)
                 final_state = pipeline.get_state(config).values
+
+            scenes = final_state.get("completed_scenes", {})
+            if task.get("chapter_count"):
+                checks["requested_chapters_written"] = (
+                    {int(key.split(".")[0]) for key in scenes} == set(range(1, task["chapter_count"] + 1)))
+            checks["every_scene_judged"] = bool(scenes) and all(scene.quality_status for scene in scenes.values())
+            checks["protagonist_and_antagonist_distinct"] = len(
+                {profile.name for profile in final_state.get("characters", {}).values()}) >= 2
+            recorded = get_story_bible(thread_id).snapshot()["scenes"]
+            checks["story_bible_covers_every_scene"] = set(recorded) == set(scenes)
+            if task.get("reference_files"):
+                checks["reference_passage_cited"] = any(
+                    item.kind == "retrieved" and item.source in task["reference_files"]
+                    for item in final_state.get("research_context", []))
+                checks["retrieved_through_mcp"] = counters.tool_calls_succeeded > 0
 
             if task.get("feedback"):
                 before_scenes = dict(final_state.get("completed_scenes", {}))
@@ -122,19 +140,15 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
                 )
                 in_scope_keys = [k for k in before_scenes if int(k.split(".")[0]) in target_chapters]
 
-                if not target_chapters:
-                    agent_failures.append("feedback_analyzer_targeted_no_chapters")
-                if not in_scope_keys:
-                    agent_failures.append("feedback_target_chapters_not_found_in_novel")
-                if out_of_scope_keys and not out_of_scope_untouched:
-                    agent_failures.append("feedback_modified_out_of_scope_chapters")
+                checks["feedback_targets_named_chapter"] = sorted(target_chapters) == task["feedback_chapters"]
+                checks["targeted_scenes_rewritten"] = bool(in_scope_keys) and all(
+                    after_scenes[key].prose != before_scenes[key].prose for key in in_scope_keys)
+                checks["other_scenes_unchanged"] = bool(out_of_scope_keys) and out_of_scope_untouched
                 final_state = updated
 
-            task_success = (
-                final_state.get("workflow_status") == "done"
-                and len(final_state.get("completed_scenes", {})) > 0
-                and not agent_failures
-            )
+            checks["workflow_finished"] = final_state.get("workflow_status") == "done"
+            agent_failures += [name for name, passed in checks.items() if not passed]
+            task_success = not agent_failures
 
     except Exception as exc:
         elapsed = time.time() - start
@@ -152,7 +166,7 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
     chapters_generated = len({key.split(".")[0] for key in final_state.get("completed_scenes", {})})
 
     novel_metrics = None
-    if quality_scores:
+    if quality_scores and execution_mode() != "demo":
         novel_metrics = NovelMetrics(task_id=task_id, chapters_generated=chapters_generated, **_quality_avgs(quality_scores))
     elif chapters_generated:
         novel_metrics = NovelMetrics(task_id=task_id, chapters_generated=chapters_generated)
@@ -160,7 +174,7 @@ def run_task(task: dict, thread_id: str | None = None) -> BenchmarkResult:
     return BenchmarkResult(
         task_id=task_id, category=task["category"], description=task["description"],
         agent=AgentMetrics(
-            task_id=task_id, task_success=task_success,
+            task_id=task_id, task_success=task_success, checks=checks,
             tool_calls_attempted=counters.tool_calls_attempted, tool_calls_succeeded=counters.tool_calls_succeeded,
             agent_failures=agent_failures, total_latency_seconds=elapsed, node_count=node_count,
         ),

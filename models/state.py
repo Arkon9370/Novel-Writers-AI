@@ -11,7 +11,7 @@ from typing import TypedDict, Optional, Any
 
 from models.novel import (
     NovelSpecification, StoryOutline, Character, ScenePlan,
-    SceneOutput, CriticResult, QualityScore, RevisionPlan, ResearchItem, WorldProfile,
+    SceneOutput, CriticResult, Finding, QualityScore, RevisionPlan, ResearchItem, WorldProfile,
 )
 
 
@@ -47,6 +47,12 @@ class NovelState(TypedDict, total=False):
     quality_score: Optional[QualityScore]
     revision_plan: Optional[RevisionPlan]
     revision_count: int
+    # Strongest attempt at the current scene. Revisions start from it, and it is what gets saved.
+    best_draft: Optional[SceneOutput]
+    best_score: Optional[QualityScore]
+    best_findings: list[Finding]
+    author_changes: list[str]                 # author requests that every pass must honor
+    quality_decision: str                     # author's answer at the quality checkpoint
 
     # completed scenes this run, keyed "chapter.scene" -> SceneOutput
     completed_scenes: dict[str, SceneOutput]
@@ -72,6 +78,11 @@ def new_state(spec_seed: dict[str, Any]) -> NovelState:
         quality_score=None,
         revision_plan=None,
         revision_count=0,
+        best_draft=None,
+        best_score=None,
+        best_findings=[],
+        author_changes=[],
+        quality_decision="",
         completed_scenes={},
         workflow_status="idle",
         errors=[],

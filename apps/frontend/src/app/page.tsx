@@ -20,6 +20,7 @@ export default function Home() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [themeSaving, setThemeSaving] = useState(false);
   const settingsButton = useRef<HTMLButtonElement>(null);
+  const unsavedEdits = useRef(false);
 
   const applyPreferences = useCallback((response: PreferenceResponse) => {
     setPreferences(response);
@@ -72,6 +73,9 @@ export default function Home() {
     void open();
   }, [reload]);
 
+  const trackEdits = useCallback((unsaved: boolean) => { unsavedEdits.current = unsaved; }, []);
+  const mayLeave = () => !unsavedEdits.current || window.confirm("Discard your unsaved edits?");
+
   function select(id: string | null) {
     setNovelId(id);
     const url = new URL(location.href);
@@ -108,6 +112,7 @@ export default function Home() {
     <>
       <header className="topbar">
         <button className="wordmark" onClick={() => {
+          if (!mayLeave()) return;
           select(null);
           setCreating(false);
           void reload().catch((err) => setError(String(err)));
@@ -123,6 +128,7 @@ export default function Home() {
             </button>
           </>}
           {auth && projects && <button className="quiet" onClick={() => {
+            if (!mayLeave()) return;
             sessionStorage.removeItem("novel-access-token");
             select(null);
             setProjects(null);
@@ -149,7 +155,7 @@ export default function Home() {
           </form>
         </main>
       ) : novelId ? (
-        <Workspace key={novelId} id={novelId} preferences={preferences?.values} />
+        <Workspace key={novelId} id={novelId} preferences={preferences?.values} onUnsavedChange={trackEdits} />
       ) : (
         <main className="library">
           <div className="section-heading">

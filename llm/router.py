@@ -6,6 +6,8 @@ from config.settings import CONFIG
 from config.preferences import current_preferences
 from llm.provider import CloudProvider, LLMError, MockProvider, OllamaProvider, Provider
 
+_JUDGING_ROLES = {"criticism", "classification"}
+
 __all__ = ["execution_mode", "get_provider", "LLMError"]
 
 
@@ -81,6 +83,15 @@ def default_model(kind: str) -> str:
 
 
 def get_provider(role: str) -> Provider:
+    provider = _route(role)
+    if role in _JUDGING_ROLES and isinstance(provider, OllamaProvider) and provider.temperature is None:
+        # A verdict should not change between two readings of the same text.
+        return _ollama(provider.base_url, provider.model, provider.timeout, provider.context_window,
+                       provider.max_output_tokens, 0)
+    return provider
+
+
+def _route(role: str) -> Provider:
     preferences = current_preferences.get()
     if preferences and preferences.mode != "server":
         mode = preferences.mode

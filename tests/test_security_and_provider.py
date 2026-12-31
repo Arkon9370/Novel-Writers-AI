@@ -191,39 +191,48 @@ def test_ollama_uses_native_json_schema_and_preserves_original_context_when_repa
     assert "Review this saved scene." in payloads[1]["prompt"]
 
 
-@pytest.mark.parametrize(
-    ("prose", "scene_position", "choice", "confirmed"),
-    [
-        ("Mara opens the ledger.", "The ledger can leave the archive", "A", False),
-        ("Mara opens the ledger.", "Mara opens the ledger", "A", False),
-        ("The ledger can leave the archive.", "The ledger can leave the archive", "B", False),
-        ("The ledger can leave the archive.", "can leave", "A", True),
-    ],
-)
-def test_continuity_recheck_verifies_conflicts_against_saved_evidence(monkeypatch, prose, scene_position, choice, confirmed):
-    from agents.continuity_review import ContradictionCheck, ConflictVerification, review_scene
+class Reviewer:
+    """Stand-in model with one scripted answer for each verification question."""
 
-    checked = []
+    def __init__(self, answers, candidates=()):
+        self.answers, self.candidates, self.checked = answers, list(candidates), []
 
-    class Reviewer:
-        def generate_structured(self, prompt, _system, schema):
-            if schema is ContradictionCheck:
-                return schema.model_validate({"contradictions": [
-                    {"canon_line": "C99", "scene_line": "S1", "explanation": "Invalid reference."},
-                    {"canon_line": "C98", "scene_line": "S1", "explanation": "C1 and S1 both mention the ledger."},
-                ]})
-            if schema is ConflictVerification:
-                checked.append(prompt)
-                return schema(canon_position="The ledger cannot leave the archive",
-                              scene_position=scene_position, choice=choice)
-            return schema(events=["Mara opens the ledger."])
+    def generate_structured(self, prompt, _system, schema):
+        from agents.continuity_review import Coexistence, ContradictionCheck, FitAnswer
+        fit, possible = self.answers
+        if schema is ContradictionCheck:
+            return schema.model_validate({"contradictions": self.candidates})
+        if schema is FitAnswer:
+            self.checked.append(prompt.split("\n\n")[0])
+            return schema(answer=fit)
+        if schema is Coexistence:
+            return schema(fact_means="", scene_means="", both_possible=possible)
+        return schema(events=["Mara opens the ledger."])
 
-    monkeypatch.setattr("agents.continuity_review.get_provider", lambda _: Reviewer())
+
+CONFIRMED = ("C", False)
+
+
+@pytest.mark.parametrize("prose, answers, confirmed", [
+    ("Mara opens the ledger.", CONFIRMED, False),  # Shares too little with the rule to be a candidate.
+    ("The ledger can leave the archive.", CONFIRMED, True),
+    ("The ledger can leave the archive.", ("B", False), False),
+    ("The ledger can leave the archive.", ("C", True), False),
+])
+def test_continuity_conflict_needs_both_verification_answers(monkeypatch, prose, answers, confirmed):
+    from agents.continuity_review import review_scene
+
+    reviewer = Reviewer(answers, [
+        {"canon_line": "C99", "scene_line": "S1", "explanation": "Invalid reference."},
+        {"canon_line": "C98", "scene_line": "S1", "explanation": "C1 and S1 both mention the ledger."},
+    ])
+    monkeypatch.setattr("agents.continuity_review.get_provider", lambda _: reviewer)
     review = review_scene(prose, {
         "characters": {}, "world_rules": {"Ledger": "The ledger cannot leave the archive"},
         "timeline": [], "plot_threads": [],
     })
-    assert checked == ([f"CANON: The ledger cannot leave the archive\nSCENE: {prose}"] if "can leave" in prose else [])
+    assert reviewer.checked == ([f"What is known: The ledger cannot leave the archive\nNew sentence: {prose}"]
+                                if "can leave" in prose else [])
     if confirmed:
         assert review.findings[0].evidence == f"Established: The ledger cannot leave the archive\nScene: {prose}"
         assert not review.events
@@ -232,34 +241,34 @@ def test_continuity_recheck_verifies_conflicts_against_saved_evidence(monkeypatc
         assert review.events == ["Mara opens the ledger."]
 
 
-@pytest.mark.parametrize("choice", ["A", "B"])
-def test_continuity_checks_relevant_background_before_general_candidates(monkeypatch, choice):
-    from agents.continuity_review import ContradictionCheck, ConflictVerification, review_scene
+@pytest.mark.parametrize("conflict", [True, False])
+def test_continuity_checks_relevant_background_before_general_candidates(monkeypatch, conflict):
+    from agents.continuity_review import review_scene
 
-    claim = (
-        "Imani never worked as a naturalist." if choice == "A"
-        else "Imani worked as a builder before becoming a naturalist."
-    )
+    claim = "Imani never worked as a naturalist." if conflict else "Imani worked as a builder before becoming a naturalist."
     scene = "Naturalist Imani inspected the specimens."
-    checked = []
-
-    class Reviewer:
-        def generate_structured(self, prompt, _system, schema):
-            if schema is ConflictVerification:
-                checked.append(prompt)
-                return schema(canon_position=f"CANON: {claim}", scene_position=f"SCENE: {scene}", choice=choice)
-            if schema is ContradictionCheck:
-                return schema(contradictions=[])
-            return schema(events=["Imani inspected the specimens."])
-
-    monkeypatch.setattr("agents.continuity_review.get_provider", lambda _: Reviewer())
+    reviewer = Reviewer(CONFIRMED if conflict else ("A", True))
+    monkeypatch.setattr("agents.continuity_review.get_provider", lambda _: reviewer)
     result = review_scene(scene, {
         "characters": {"Imani": {"background": f"Imani grew up near the harbor. {claim}"}},
         "world_rules": {}, "timeline": [], "plot_threads": [],
     })
-    assert checked == [f"CANON: Imani — background: {claim}\nSCENE: {scene}"]
-    if choice == "A":
+    assert reviewer.checked == [f"What is known: Imani. {claim}\nNew sentence: {scene}"]
+    if conflict:
         assert result.findings[0].evidence == f"Established: Imani — background: {claim}\nScene: {scene}"
     else:
         assert not result.findings
-        assert result.events == ["Imani inspected the specimens."]
+        assert result.events == ["Mara opens the ledger."]
+
+
+def test_critics_are_deterministic_unless_the_author_sets_a_temperature(monkeypatch):
+    from config.preferences import Preferences, current_preferences
+    from llm.router import get_provider
+
+    for chosen, expected in ((None, 0), (0.6, 0.6)):
+        token = current_preferences.set(Preferences(mode="local", models={"ollama": "test"}, temperature=chosen))
+        try:
+            assert get_provider("criticism").temperature == expected
+            assert get_provider("writing").temperature == chosen
+        finally:
+            current_preferences.reset(token)

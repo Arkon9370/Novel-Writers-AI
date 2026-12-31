@@ -47,7 +47,7 @@ Paths in this table are relative to `/api/v1`.
 | Path | Behavior |
 | --- | --- |
 | `GET /jobs/{id}` | Reads the durable status and current detail. |
-| `POST /jobs/{id}/control` | Accepts `pause`, `resume`, `cancel`, `approve`, or `reject` as `action`. Use the current `approval_id` for an approval or rejection. |
+| `POST /jobs/{id}/control` | Accepts `pause`, `resume`, `cancel`, `approve`, `reject`, `revise`, or `retry` as `action`. Use the current `approval_id` for an approval, rejection, or revision. `revise` applies to a `quality` review and takes an optional `note`. `retry` requeues a failed generation from its last checkpoint with the current preferences. |
 | `GET /jobs/{id}/events` | Streams status changes and keepalives as server-sent events. The stream ends when the job reaches a terminal, paused, or approval state. |
 | `GET /jobs/{id}/usage` | Returns recorded provider usage grouped by agent. |
 

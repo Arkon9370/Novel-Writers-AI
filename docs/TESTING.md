@@ -7,7 +7,7 @@ This guide lists repeatable verification commands and the environments needed fo
 1. [Backend and static checks](#backend-and-static-checks)
 2. [Browser acceptance](#browser-acceptance)
 3. [Test environment](#test-environment)
-4. [Evaluation benchmark](#evaluation-benchmark)
+4. [Workflow checks](#workflow-checks)
 5. [Live Ollama smoke test](#live-ollama-smoke-test)
 6. [Related documents](#related-documents)
 
@@ -55,13 +55,22 @@ uv run --locked pytest --cov=agents --cov=apps --cov=graph --cov=memory --cov=ll
   --cov=exporters --cov=ingestion --cov=mcp_servers --cov-report=term-missing -q
 ```
 
-## Evaluation benchmark
+## Workflow checks
 
 ```bash
 make benchmark
 ```
 
-The benchmark writes JSON and Markdown to `evaluation/runs/` by default. Demo scores measure the test pipeline. For an explicit live run, configure a provider and use `uv run --locked novelwriter benchmark --live`. Hosted providers can make billable calls. [Recorded deterministic results](evaluation/deterministic.md)
+The benchmark writes JSON and Markdown to `evaluation/runs/` by default. Each task passes only when every named check holds, for example that a cited passage came from the uploaded document or that a resumed run did not repeat planning. The checks do not measure writing quality, and demo reports leave quality out. For an explicit live run, configure a provider and use `uv run --locked novelwriter benchmark --live`. Hosted providers can make billable calls. [Recorded deterministic results](evaluation/deterministic.md)
+
+## Accuracy evaluation
+
+```bash
+make evaluate
+NOVEL_LLM_MODE=local OLLAMA_MODEL=qwen2.5:3b make evaluate-continuity
+```
+
+These commands compare results with hand-labelled answers in `evaluation/datasets/`. The first measures reference search with words, meaning, and both. The second runs the contradiction check on scenes that contradict a character's background by name, contradict it by pronoun, or agree with it. Choose settings on the `tune` cases and quote the `held-out` cases. [Recorded results](evaluation/accuracy.md)
 
 ## Live Ollama smoke test
 

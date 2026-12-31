@@ -66,13 +66,15 @@ def get_timeline(novel_id: str) -> str:
 
 
 @mcp.tool()
-def get_plot_threads(novel_id: str, only_open: bool = True) -> str:
+def get_plot_threads(novel_id: str, only_open: bool = True, structured: bool = False) -> str:
     """Return open (or all) plot threads."""
     bible = get_story_bible(novel_id)
     if only_open:
         threads = bible.get_open_plot_threads()
     else:
         threads = [t["thread"] for t in bible.snapshot()["plot_threads"]]
+    if structured:
+        return json.dumps(threads)
     return "\n".join(threads) if threads else "No plot threads recorded."
 
 

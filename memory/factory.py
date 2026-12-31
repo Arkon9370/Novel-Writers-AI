@@ -7,10 +7,11 @@ knowing which vector backend or embedding function is in play.
 from __future__ import annotations
 from functools import lru_cache
 import os
+from pathlib import Path
 
 from config.settings import CONFIG
 from ingestion.embeddings import get_embedding_function
-from memory.vector_store import VectorStore, ChromaVectorStore
+from memory.vector_store import VectorStore, ChromaVectorStore, HybridVectorStore
 from memory.story_bible import StoryBible
 
 
@@ -21,13 +22,21 @@ def get_vector_store() -> VectorStore:
     if kind != "chroma":
         raise ValueError(f"Unsupported vector store kind '{kind}' (only 'chroma' implemented in M2)")
 
-    embed_fn = get_embedding_function(cfg.get("embedding", {}))
-    return ChromaVectorStore(
-        persist_directory=cfg.get("persist_directory", "./vector_store"),
-        collection_name=cfg.get("collection_name", "novel_writer"),
-        embedding_function=embed_fn,
-        relevance_threshold=cfg.get("relevance_threshold", 0.0),
-    )
+    embedding = dict(cfg.get("embedding", {}))
+    embedding["kind"] = os.environ.get("NOVEL_EMBEDDING") or embedding.get("kind", "hybrid")
+    directory = cfg.get("persist_directory", "./vector_store")
+    name = cfg.get("collection_name", "novel_writer")
+
+    def store(collection: str, function, threshold: float) -> ChromaVectorStore:
+        return ChromaVectorStore(directory, collection, function, threshold)
+
+    if embedding["kind"] != "hybrid":
+        return store(name, get_embedding_function(embedding), cfg.get("relevance_threshold", 0.0))
+    # The word index keeps the original collection, so existing projects need no migration.
+    model = get_embedding_function({"kind": "minilm"})
+    words = store(name, get_embedding_function({**embedding, "kind": "hashing"}), cfg.get("relevance_threshold", 0.0))
+    meaning = store(f"{name}_minilm", model, cfg.get("semantic_threshold", 0.0))
+    return HybridVectorStore(words, meaning, model, Path(directory) / ".semantic.lock")
 
 
 @lru_cache(maxsize=256)

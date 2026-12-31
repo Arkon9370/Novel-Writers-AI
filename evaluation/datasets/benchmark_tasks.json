@@ -30,7 +30,8 @@
     "prompt": "A detective investigates a murder in a city where memories can be traded",
     "chapter_count": 3,
     "reference_files": [],
-    "feedback": "Chapter 2 feels flat, make the antagonist more menacing."
+    "feedback": "Chapter 2 feels flat, make the antagonist more menacing.",
+    "feedback_chapters": [2]
   },
   {
     "id": "continuity_stress",
@@ -47,6 +48,6 @@
     "prompt": "An archivist finds a book that rewrites itself every time it is closed",
     "chapter_count": 3,
     "reference_files": [],
-    "simulate_crash_after_node": "scene_planner"
+    "simulate_crash_after_node": "save_scene"
   }
 ]

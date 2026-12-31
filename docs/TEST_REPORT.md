@@ -4,16 +4,33 @@ This report records executed checks and their scope. Historical runs are kept se
 
 ## Table of contents
 
-1. [December 10 documentation audit](#december-10-documentation-audit)
-2. [December 4 baseline results](#december-4-baseline-results)
-3. [Reproduction](#reproduction)
-4. [Demonstration scope](#demonstration-scope)
-5. [Story Bible, continuity and settings follow-up](#story-bible-continuity-and-settings-follow-up)
-6. [Local Ollama generation and continuity](#local-ollama-generation-and-continuity)
-7. [Downstream status after a confirmed contradiction](#downstream-status-after-a-confirmed-contradiction)
-8. [Related documents](#related-documents)
+1. [December 23 quality and recovery review](#december-23-quality-and-recovery-review)
+2. [December 10 documentation audit](#december-10-documentation-audit)
+3. [December 4 baseline results](#december-4-baseline-results)
+4. [Reproduction](#reproduction)
+5. [Demonstration scope](#demonstration-scope)
+6. [Story Bible, continuity and settings follow-up](#story-bible-continuity-and-settings-follow-up)
+7. [Local Ollama generation and continuity](#local-ollama-generation-and-continuity)
+8. [Downstream status after a confirmed contradiction](#downstream-status-after-a-confirmed-contradiction)
+9. [Related documents](#related-documents)
 
 The December 4 baseline ran on Ubuntu under WSL 2. Python 3.12.16, uv 0.13.12, Node 22.22.1 and npm 9.2.0 were used. For the final integration run, Redis 8.0.5 and PostgreSQL 18 were started in isolated workspace-local environments.
+
+## December 23 quality and recovery review
+
+| Check | Result |
+| --- | --- |
+| Backend suite | 90 tests passed and 6 were skipped: 5 need Redis, and 1 is the opt-in live Ollama test. The files ran in three parallel groups. |
+| Live continuity recheck | An edited canon said the protagonist works one-handed, and the scene said "She clapped both hands over her eyes". The first recheck missed it and flagged an unrelated sentence. After the pairing fix, the repeat recheck cited the right fact and sentence. |
+| Chromium | Four scenarios passed: the two existing ones, a quality review with an unsaved-edit warning, and a failed generation that was reopened and retried. |
+| Static checks and build | Ruff, ESLint, TypeScript, and the Next.js production build passed. |
+| Database upgrade | A scene stored before the `quality_status` column kept its prose through the migration, and Alembic found no difference from the models. |
+| Accuracy | Contradiction detection and reference search were measured on held-out cases. [Results](evaluation/accuracy.md) |
+| PDF export | A manuscript mixing Latin, Japanese, Hindi, Cyrillic, and Arabic rendered every character. |
+| Dependencies | `npm audit` found zero advisories after a semver update. ChromaDB 1.5.9, orjson 3.13.0, and Pillow 13.0.0 still have listed advisories and were the newest releases. |
+| Not verified | Container images, the PyInstaller package with the new search model, hosted providers, and the Redis and PostgreSQL paths. |
+
+A two-chapter, four-scene novel was generated through the browser with local `qwen2.5:3b`. The quality review held the first scene at 3 of 10. After author revisions it reached 4.5 and was accepted. Ollama was then stopped during the second scene. After a reload the workspace showed the cause, and **Retry** continued from the saved scene. A later writer reply was cut off at the output limit twice and failed the job. Cut-off replies are now requested again, and a second retry finished the novel. No scene reached the 7 of 10 target with this model. It also left a sound in a scene about a deaf character after an explicit instruction, and the contradiction check did not flag that sentence. Use a stronger model for prose you intend to keep.
 
 ## December 10 documentation audit
 

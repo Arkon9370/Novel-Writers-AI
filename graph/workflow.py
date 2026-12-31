@@ -12,7 +12,8 @@ see graph/regeneration.py):
 
   scene_planner -> writer -> continuity_critic -> character_critic
     -> style_critic -> plot_critic -> fact_checker -> quality_judge
-    --revise--> revision_agent -> writer (loop, capped)
+    --revise--> revision_agent -> writer (edits the strongest draft; capped)
+    --review--> quality_review (author accepts, asks for another pass, or ends)
     --continue--> save_scene
 
 Critics run sequentially rather than fanned out in parallel: LangGraph's
@@ -44,15 +45,17 @@ from agents.character_critic import run_character_critic
 from agents.style_critic import run_style_critic
 from agents.plot_critic import run_plot_critic
 from agents.fact_checker import run_fact_checker
-from agents.quality_judge import run_quality_judge, judge_passes
+from agents.quality_judge import judge_passes, meets_quality_bar, quality_thresholds, run_quality_judge
 from agents.revision_agent import run_revision_agent
 from exporters.markdown import export_markdown
 
 
 def save_scene(state: NovelState) -> NovelState:
-    draft = state["draft"]
-    if score := state.get("quality_score"):
-        draft = draft.model_copy(update={"quality_overall": score.overall})
+    draft = state.get("best_draft") or state["draft"]
+    if score := state.get("best_score") or state.get("quality_score"):
+        status = ("passed" if meets_quality_bar(score, state.get("best_findings", []))
+                  else "accepted" if state.get("quality_decision") == "accept" else "needs_attention")
+        draft = draft.model_copy(update={"quality_overall": score.overall, "quality_status": status})
     scenes = {**state.get("completed_scenes", {}), f"{draft.chapter}.{draft.scene}": draft}
     characters = apply_character_updates(state, draft.character_updates)["characters"]
     if not state.get("defer_bible"):
@@ -70,7 +73,39 @@ def save_scene(state: NovelState) -> NovelState:
         "revision_plan": None,
         "critic_results": [],
         "quality_score": None,
+        "best_draft": None,
+        "best_score": None,
+        "best_findings": [],
+        "author_changes": [],
+        "quality_decision": "",
     }
+
+
+def review_quality(state: NovelState) -> NovelState:
+    """Ask the author about a scene that still misses the quality bar after its last revision."""
+    draft, score = state["best_draft"], state["best_score"]
+    response = interrupt({
+        "stage": "quality", "chapter": draft.chapter, "scene": draft.scene,
+        "scores": {key: getattr(score, key) for key in quality_thresholds()}, "targets": quality_thresholds(),
+        "findings": [finding.model_dump(include={"severity", "description", "suggested_fix"})
+                     for finding in state.get("best_findings", [])
+                     if finding.severity in ("critical", "high")][:6],
+    })
+    decision = response.get("action") if isinstance(response, dict) else response
+    if decision == "reject":
+        return {"approval_rejected": True, "workflow_status": "cancelled"}
+    if decision != "revise":
+        return {"quality_decision": "accept"}
+    note = str(response.get("changes", {}).get("note", "")).strip() if isinstance(response, dict) else ""
+    # Clear the score so the author sees the revision they asked for, even if the judge prefers the earlier draft.
+    # That draft is still the text being revised, and it stays in the version history.
+    return {"quality_decision": "revise", "best_score": None, "author_changes": state.get("author_changes", []) + ([note] if note else [])}
+
+
+def after_quality_review(state: NovelState) -> str:
+    if state.get("approval_rejected"):
+        return END
+    return "revision_agent" if state.get("quality_decision") == "revise" else "save_scene"
 
 
 def _approval(state: NovelState, stage: str, **details) -> NovelState:
@@ -132,6 +167,7 @@ def _add_chapter_subgraph_nodes(graph: StateGraph, save_scene_node: str, exit_no
     graph.add_node("fact_checker", run_fact_checker)
     graph.add_node("quality_judge", run_quality_judge)
     graph.add_node("revision_agent", run_revision_agent)
+    graph.add_node("quality_review", review_quality)
 
     graph.add_edge("scene_planner", "writer")
     graph.add_edge("writer", "continuity_critic")
@@ -143,8 +179,9 @@ def _add_chapter_subgraph_nodes(graph: StateGraph, save_scene_node: str, exit_no
 
     graph.add_conditional_edges(
         "quality_judge", judge_passes,
-        {"revise": "revision_agent", "continue": save_scene_node},
+        {"revise": "revision_agent", "review": "quality_review", "continue": save_scene_node},
     )
+    graph.add_conditional_edges("quality_review", after_quality_review, [END, "revision_agent", save_scene_node])
     graph.add_edge("revision_agent", "writer")
 
 

@@ -137,7 +137,8 @@ def get_novel_by_thread(thread_id: str) -> Novel | None:
 
 
 def upsert_chapter_scene(novel_id: str, chapter_number: int, chapter_title: str, chapter_objective: str,
-                          scene_number: int, prose: str, word_count: int, quality_overall: float = 0.0) -> Scene:
+                          scene_number: int, prose: str, word_count: int, quality_overall: float = 0.0,
+                          quality_status: str = "") -> Scene:
     with session_scope() as s:
         chapter = s.query(Chapter).filter_by(novel_id=novel_id, number=chapter_number).first()
         if chapter is None:
@@ -148,12 +149,15 @@ def upsert_chapter_scene(novel_id: str, chapter_number: int, chapter_title: str,
         scene = s.query(Scene).filter_by(chapter_id=chapter.id, number=scene_number).first()
         if scene is None:
             scene = Scene(chapter_id=chapter.id, number=scene_number, version=1,
-                          prose=prose, word_count=word_count, quality_overall=quality_overall)
+                          prose=prose, word_count=word_count, quality_overall=quality_overall,
+                          quality_status=quality_status)
             s.add(scene)
             s.flush()
             s.add(SceneVersion(scene_id=scene.id, version=1, prose=prose, source="generation"))
         elif scene.prose != prose:
-            _save_scene_version(s, scene, prose, "generation", quality_overall)
+            _save_scene_version(s, scene, prose, "generation", quality_overall, quality_status)
+        elif quality_status:
+            scene.quality_overall, scene.quality_status = quality_overall, quality_status
         s.flush()
         s.refresh(scene)
         s.expunge(scene)
@@ -218,15 +222,18 @@ def list_chapters_with_scenes(novel_id: str) -> list[dict]:
 
 def _scene_data(scene: Scene) -> dict:
     return {"id": scene.id, "number": scene.number, "prose": scene.prose,
-            "word_count": scene.word_count, "quality_overall": scene.quality_overall, "version": scene.version}
+            "word_count": scene.word_count, "quality_overall": scene.quality_overall,
+            "quality_status": scene.quality_status, "version": scene.version}
 
 
-def _save_scene_version(session: Session, scene: Scene, prose: str, source: str, quality: float = 0) -> None:
+def _save_scene_version(session: Session, scene: Scene, prose: str, source: str, quality: float = 0,
+                        quality_status: str = "") -> None:
     current_version = scene.version
     new_version = current_version + 1
     previous_prose = scene.prose
     if session.execute(update(Scene).where(Scene.id == scene.id, Scene.version == current_version).values(
         version=new_version, prose=prose, word_count=len(prose.split()), quality_overall=quality,
+        quality_status=quality_status,
     )).rowcount != 1:
         raise RuntimeError("Scene changed. Reload the latest version.")
     if session.get(SceneVersion, (scene.id, current_version)) is None:

@@ -25,7 +25,40 @@ function VersionDifference({ previous, current }: { previous: string; current: s
   </div>;
 }
 
-export function Workspace({ id, preferences }: { id: string; preferences?: Preferences }) {
+const readable = (value: string) => value.replaceAll("_", " ");
+
+function QualityReview({ job, busy, onDecide }: {
+  job: JobStatus;
+  busy: boolean;
+  onDecide: (action: "approve" | "revise" | "reject", note?: string) => void;
+}) {
+  const [note, setNote] = useState("");
+  const { scores = {}, targets = {}, findings = [] } = job.detail;
+  return <div className="quality-review">
+    <p>Chapter {job.detail.chapter}, scene {job.detail.scene} still misses its target after the last revision.
+      The strongest draft is saved in the manuscript.</p>
+    <p className="top-actions">{Object.entries(targets).map(([name, target]) =>
+      <span key={name} className={(scores[name] ?? 0) < target ? "flag" : "muted"}>
+        {readable(name)} {scores[name]}/10, target {target}</span>)}</p>
+    {findings.length > 0 && <ul>{findings.map((finding, index) => <li key={index}>
+      <strong>{finding.severity}</strong> · {finding.description}
+      {finding.suggested_fix && <span className="muted"> {finding.suggested_fix}</span>}
+    </li>)}</ul>}
+    <label>Instructions for another revision (optional)<textarea rows={2} maxLength={2000} value={note}
+      onChange={(event) => setNote(event.target.value)} /></label>
+    <div className="top-actions">
+      <button disabled={busy} onClick={() => onDecide("approve")}>Accept this draft</button>
+      <button disabled={busy} onClick={() => onDecide("revise", note.trim())}>Revise again</button>
+      <button className="quiet" disabled={busy} onClick={() => onDecide("reject")}>End job</button>
+    </div>
+  </div>;
+}
+
+export function Workspace({ id, preferences, onUnsavedChange }: {
+  id: string;
+  preferences?: Preferences;
+  onUnsavedChange: (unsaved: boolean) => void;
+}) {
   const [novel, setNovel] = useState<NovelDetail | null>(null);
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [job, setJob] = useState<JobStatus | null>(null);
@@ -50,6 +83,17 @@ export function Workspace({ id, preferences }: { id: string; preferences?: Prefe
   const editable = novel?.status === "done" && !novel.active_job;
   const running = job?.status === "queued" || job?.status === "running";
 
+  useEffect(() => {
+    onUnsavedChange(isDirty);
+    if (!isDirty) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      onUnsavedChange(false);
+    };
+  }, [isDirty, onUnsavedChange]);
+
   const refresh = useCallback(async () => {
     const [detail, content] = await Promise.all([api.novel(id), api.chapters(id)]);
     setNovel(detail);
@@ -58,7 +102,7 @@ export function Workspace({ id, preferences }: { id: string; preferences?: Prefe
   }, [id]);
 
   useEffect(() => {
-    void Promise.resolve().then(refresh).then((detail) => setJob(detail.active_job)).catch((err) => setError(String(err)));
+    void Promise.resolve().then(refresh).then((detail) => setJob(detail.active_job ?? detail.failed_job)).catch((err) => setError(String(err)));
   }, [refresh]);
 
   const runningJob = running ? job.id : undefined;
@@ -152,17 +196,21 @@ export function Workspace({ id, preferences }: { id: string; preferences?: Prefe
     if (next === "References") void run(async () => setReference((await api.documents(id)).documents));
   }
 
-  function control(action: JobAction) {
+  function control(action: JobAction, note?: string) {
     if (!job) return;
     if ((action === "cancel" || action === "reject") && !window.confirm("End this generation job?")) return;
     void run(async () => {
-      setJob(await api.control(job.id, action, job.detail.approval_id));
+      setJob(await api.control(job.id, action, job.detail.approval_id, note));
       await refresh();
     });
   }
 
   if (!novel) return <main className="library">{error ? <p role="alert">{error}</p> : "Opening manuscript…"}</main>;
   const chapter = chapters.find((item) => item.scenes.some((entry) => entry.id === scene?.id));
+  const qualityReview = job?.status === "waiting_for_approval" && job.detail.stage === "quality";
+  const emptyManuscript = job?.status === "failed" ? "Generation failed before the first scene was saved."
+    : novel.status === "cancelled" ? "Generation was cancelled before the first scene was saved."
+      : "Waiting for the first scene.";
   const chapterReview = job?.detail.stage === "chapter";
   const requirementsReview = job?.status === "waiting_for_approval" && job.detail.stage === "requirements";
   const planReview = job?.status === "waiting_for_approval" && job.detail.stage === "planning";
@@ -189,18 +237,23 @@ export function Workspace({ id, preferences }: { id: string; preferences?: Prefe
       </header>
       {error && <p role="alert" className="alert">{error}</p>}
       {notice && <p role="status" className="notice">{notice}</p>}
-      {job && <section className="job" aria-live="polite">
+      {job && <section className={job.status === "failed" ? "job failed" : "job"} aria-live="polite">
         <div>
           <strong>{job.status.replaceAll("_", " ")}</strong>
           {job.detail.agent && <span> · {job.detail.agent.replaceAll("_", " ")}</span>}
-          {job.detail.stage && <span> · {job.detail.stage}{job.detail.chapter ? ` ${job.detail.chapter}` : ""}</span>}
+          {job.detail.stage && <span> · {job.detail.stage}{job.detail.chapter && !qualityReview ? ` ${job.detail.chapter}` : ""}</span>}
           {job.detail.error && <span> · {job.detail.error}</span>}
-          {job.status === "waiting_for_approval" && <p>
+          {qualityReview && <QualityReview key={job.detail.approval_id} job={job} busy={busy} onDecide={control} />}
+          {job.status === "failed" && job.kind === "generation" &&
+            <p>Retry continues from the last saved step and uses your current model settings.</p>}
+          {job.status === "waiting_for_approval" && !qualityReview && <p>
             {chapterReview ? "Review the latest chapter in the manuscript." : novel.outline.premise || "Review the generated requirements in Outline."}
           </p>}
         </div>
         <div className="top-actions">
-          {job.status === "waiting_for_approval" && <>
+          {job.status === "failed" && job.kind === "generation" &&
+            <button className="primary" disabled={busy} onClick={() => control("retry")}>Retry</button>}
+          {job.status === "waiting_for_approval" && !qualityReview && <>
             <button disabled={busy} onClick={() => control("approve")}>Approve</button>
             <button className="quiet" disabled={busy} onClick={() => control("reject")}>Reject</button>
           </>}
@@ -238,7 +291,9 @@ export function Workspace({ id, preferences }: { id: string; preferences?: Prefe
                 readOnly={!editable} onChange={(event) => setDraft(event.target.value)} />
               <p className="muted">{draft.trim().split(/\s+/).filter(Boolean).length} words · Version {scene.version}
                 {isDirty ? " · Unsaved changes" : ""}
-                {scene.quality_overall > 0 ? ` · AI quality estimate ${scene.quality_overall}/10` : ""}</p>
+                {scene.quality_overall > 0 ? ` · AI quality estimate ${scene.quality_overall}/10` : ""}
+                {scene.quality_status === "needs_attention" && <span className="flag">Below the quality target</span>}
+                {scene.quality_status === "accepted" && " · Accepted below the target"}</p>
               <button className="quiet" onClick={() => void run(async () => setVersions((await api.versions(id, scene)).versions))}>Version history</button>
               {versions.map((version) => (
                 <details key={version.version}><summary>Version {version.version} · {version.source}</summary>
@@ -270,7 +325,7 @@ export function Workspace({ id, preferences }: { id: string; preferences?: Prefe
                 <button disabled={busy || isDirty || saving || !feedback.trim()}>Regenerate this scene</button>
               </form>}
             </div>
-          ) : <p className="muted empty">{chapters.length ? "Choose a scene to read or edit." : "Waiting for the first scene."}</p>)}
+          ) : <p className="muted empty">{chapters.length ? "Choose a scene to read or edit." : emptyManuscript}</p>)}
           {tab === "Outline" && <div className="form-stack">
             <h2>Outline</h2>
             {requirementsReview && <form className="form-stack" onSubmit={(event) => {

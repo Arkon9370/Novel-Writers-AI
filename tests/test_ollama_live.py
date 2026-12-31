@@ -57,7 +57,7 @@ def test_ollama_generation_and_continuity(tmp_path):
         call("PUT", "/preferences", json={
             **preferences, "mode": "local", "models": {"ollama": model},
             "timeout": 180, "temperature": 0, "max_output_tokens": 1536,
-            "context_window": 4096, "max_revision_iterations": 0,
+            "context_window": 4096, "max_revision_iterations": 0, "quality_gate": "flag",
         })
         project = call("POST", "/projects", json={"project_name": "Ollama live validation"})
         started = call("POST", "/novels", json={

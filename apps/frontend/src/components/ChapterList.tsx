@@ -12,6 +12,7 @@ export function ChapterList({ chapters, active, onSelect }: {
       {chapter.scenes.map((scene) => (
         <button key={scene.id} className="scene-link" aria-pressed={active === scene.id} onClick={() => onSelect(scene)}>
           Scene {scene.number}<span>{scene.word_count} words</span>
+          {scene.quality_status === "needs_attention" && <span className="flag">Needs attention</span>}
         </button>
       ))}
     </section>

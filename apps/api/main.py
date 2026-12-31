@@ -22,7 +22,7 @@ from apps.api.preferences import router as preferences_router
 from config.preferences import current_preferences
 from apps.api.projects import purge_project
 from apps.api.auth import Principal, authorize_project
-from exporters.manuscript import MIME_TYPES, render
+from exporters.manuscript import MIME_TYPES, language_code, render
 from llm.router import execution_mode
 from llm.usage import summarize
 from memory import jobs, sql_store as db
@@ -98,8 +98,9 @@ class RestoreRequest(BaseModel):
 
 
 class JobControl(BaseModel):
-    action: Literal["pause", "resume", "cancel", "approve", "reject"]
+    action: Literal["pause", "resume", "cancel", "approve", "reject", "revise", "retry"]
     approval_id: str | None = None
+    note: str = Field(default="", max_length=2000)
 
 
 class ReviewChanges(BaseModel):
@@ -226,6 +227,7 @@ def start_novel(req: StartNovelRequest, principal: Principal):
 def get_novel(novel_id: str, principal: Principal):
     novel = _novel(novel_id, principal)
     job = jobs.active_job(novel.id)
+    latest = job or jobs.latest_job(novel.id)
     with db.session_scope() as session:
         runs = session.scalars(select(AgentRun).filter_by(novel_id=novel.id)
                                .order_by(AgentRun.created_at.desc()).limit(100)).all()
@@ -235,7 +237,8 @@ def get_novel(novel_id: str, principal: Principal):
     return {"id": novel.id, "title": novel.title, "status": novel.status,
             "thread_id": novel.thread_id, "specification": _review_values(novel, "requirements", novel.specification_json),
             "outline": _review_values(novel, "planning", novel.outline_json),
-            "agent_activity": activity, "active_job": _job_data(job) if job else None}
+            "agent_activity": activity, "active_job": _job_data(job) if job else None,
+            "failed_job": _job_data(latest) if latest and latest.status == "failed" else None}
 
 
 @routes.get("/novels/{novel_id}/specification")
@@ -465,7 +468,11 @@ def control_job(job_id: str, req: JobControl, principal: Principal):
     job = _job(job_id, principal)
     try:
         with mutation_lock(job.novel_id):
-            jobs.control(job_id, req.action, req.approval_id)
+            if req.action == "retry":
+                # Use current settings, because a different model or timeout is often the fix.
+                jobs.retry(job_id, get_preferences(principal).model_dump(mode="json"))
+            else:
+                jobs.control(job_id, req.action, req.approval_id, req.note)
     except RuntimeError as exc:
         raise HTTPException(409, str(exc)) from exc
     service.schedule_worker()
@@ -520,7 +527,8 @@ def export_manuscript(novel_id: str, format_name: str, principal: Principal,
     suffix, media = MIME_TYPES[format_name]
     title = novel.title or "Manuscript"
     try:
-        payload = render(format_name, title, chapters, novel.id)
+        payload = render(format_name, title, chapters, novel.id,
+                         language_code((novel.specification_json or {}).get("writing_language")))
     except RuntimeError as exc:
         raise HTTPException(503, str(exc)) from exc
     return Response(payload, media_type=media, headers={

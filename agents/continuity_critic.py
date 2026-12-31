@@ -3,14 +3,16 @@ agents/continuity_critic.py
 -----------------------------
 Checks the drafted scene against known character state and scene-plan
 constraints for chronology, location, knowledge, and relationship
-contradictions. M1 has one critic; the Judge/Revision loop is already
-built so adding character_critic.py, style_critic.py, plot_critic.py,
-fact_checker.py later is additive, not a redesign.
+contradictions. It then runs the same quoted-evidence check used by the
+manual continuity review. A contradiction that check confirms is critical,
+so the scene cannot pass until it is resolved.
 """
 from __future__ import annotations
 from models.state import NovelState
 from models.novel import CriticResult
+from agents.continuity_review import find_conflict
 from llm.router import get_provider
+from memory.factory import get_story_bible
 
 SYSTEM = (
     "You are a meticulous continuity editor. Compare the scene against the "
@@ -33,6 +35,13 @@ def run_continuity_critic(state: NovelState) -> NovelState:
     result.agent = "continuity_critic"
     result.chapter = draft.chapter
     result.scene = draft.scene
+    memory = get_story_bible(state["novel_id"]).snapshot(before=(draft.chapter, draft.scene))
+    # Only the evidence check may block a scene. An unsupported opinion stays advisory.
+    for finding in result.findings:
+        if finding.severity == "critical":
+            finding.severity = "high"
+    if conflict := find_conflict(draft.prose, memory, provider, include_state=False):
+        result.findings.append(conflict)
 
     results = list(state.get("critic_results", []))
     results.append(result)

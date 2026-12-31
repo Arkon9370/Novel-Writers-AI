@@ -40,7 +40,7 @@ def service(args, prefix, directory, environment):
                 process.wait(timeout=5)
 
 
-def until(action, timeout=30):
+def until(action, timeout=90):  # Leaves room for a busy machine starting the MCP servers.
     deadline = monotonic() + timeout
     while monotonic() < deadline:
         try:

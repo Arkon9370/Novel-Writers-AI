@@ -9,6 +9,7 @@ the Style Critic's job) but "is this still the same person."
 from __future__ import annotations
 from models.state import NovelState
 from models.novel import CriticResult
+from agents.character_agent import cast_members
 from llm.router import get_provider
 
 SYSTEM = (
@@ -24,7 +25,7 @@ def run_character_critic(state: NovelState) -> NovelState:
     draft = state["draft"]
     plan = state["scene_plan"]
     characters = state.get("characters", {})
-    relevant = {name: characters[name].model_dump() for name in plan.characters if name in characters}
+    relevant = {name: member.model_dump() for name, member in cast_members(plan.characters, characters).items()}
 
     provider = get_provider("criticism")
     prompt = (

@@ -43,6 +43,7 @@ def configure_workspace(directory: Path, *, selftest: bool) -> None:
     os.environ["NOVEL_DATA_DIR"] = str(directory.resolve())
     os.environ["NOVEL_WORKER_MODE"] = "embedded"
     os.environ.setdefault("XDG_CACHE_HOME", str(directory / "cache"))
+    os.environ.setdefault("NOVEL_MODEL_CACHE", str(directory / "models"))
     config = directory / "config.yaml"
     font = resource_path("fonts", "DejaVuSans.ttf")
     if config.is_file():
@@ -53,7 +54,7 @@ def configure_workspace(directory: Path, *, selftest: bool) -> None:
         for key in ("NOVEL_CONFIG", "NOVEL_AUTH_SECRET", "NOVEL_BIBLE_STORE", "DATABASE_URL", "REDIS_URL",
                     "MCP_KNOWLEDGE_SERVER_URL", "MCP_STORY_SERVER_URL", "MCP_RESEARCH_SERVER_URL", "MCP_UTILITY_SERVER_URL"):
             os.environ.pop(key, None)
-        os.environ.update(NOVEL_LLM_MODE="demo", NOVEL_WEB_RESEARCH="0", NOVEL_MAX_MODEL_REQUESTS="400",
+        os.environ.update(NOVEL_LLM_MODE="demo", NOVEL_EMBEDDING="hashing", NOVEL_WEB_RESEARCH="0", NOVEL_MAX_MODEL_REQUESTS="400",
                           NOVEL_MAX_MODEL_TOKENS="0", ANONYMIZED_TELEMETRY="FALSE")
         if font.is_file():
             os.environ["NOVEL_PDF_FONT"] = str(font)

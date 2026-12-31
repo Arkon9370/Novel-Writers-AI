@@ -1,20 +1,23 @@
 """
 ingestion/embeddings.py
 ------------------------
-Embedding abstraction. Production should plug in a real sentence
-embedding model (SentenceTransformers, an API embedding endpoint, etc).
-This sandbox environment has no network access to model hubs, so the
-default here is a deterministic, dependency-free hashing embedding
-(a bag-of-words feature-hashing vector, cosine-comparable) -- good
-enough to prove the retrieval pipeline end-to-end without a live
-model, and swapped for a real embedder via one config flag in
-production.
+Embedding functions for the reference index.
+
+- hashing: deterministic word overlap. It needs no model and is always available.
+- minilm: all-MiniLM-L6-v2 on ONNX Runtime, so a search matches meaning. It
+  runs locally on the CPU and is downloaded once (about 80 MB).
+
+memory/vector_store.py combines both for the default hybrid search.
 """
 from __future__ import annotations
 import hashlib
 import math
 import re
+import os
+from pathlib import Path
 from typing import Protocol
+
+from utils.file_locks import exclusive_file_lock
 
 
 class EmbeddingFunction(Protocol):
@@ -28,9 +31,8 @@ _TOKEN_RE = re.compile(r"[a-z0-9]+")
 class HashingEmbeddingFunction:
     """
     Offline, deterministic embedding: hashes each token into one of
-    `dims` buckets (feature hashing), then L2-normalizes. Captures
-    lexical overlap well enough for retrieval smoke tests; NOT a
-    substitute for a real semantic embedding model in production.
+    `dims` buckets (feature hashing), then L2-normalizes. It captures
+    word overlap only, so a reworded question finds nothing useful.
     """
 
     def __init__(self, dims: int = 384):
@@ -71,12 +73,52 @@ class HashingEmbeddingFunction:
         return HashingEmbeddingFunction(dims=config.get("dims", 384))
 
 
+class MiniLMEmbeddingFunction:
+    """all-MiniLM-L6-v2 on ONNX Runtime. It reads the first 256 tokens of each text."""
+
+    def __init__(self):
+        from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
+        self._model = ONNXMiniLM_L6_V2(preferred_providers=["CPUExecutionProvider"])
+        if directory := os.environ.get("NOVEL_MODEL_CACHE"):
+            self._model.DOWNLOAD_PATH = Path(directory) / self._model.MODEL_NAME
+
+    def prepare(self) -> None:
+        """Download the model if needed and confirm that it runs."""
+        self._model.DOWNLOAD_PATH.mkdir(parents=True, exist_ok=True)
+        with exclusive_file_lock(self._model.DOWNLOAD_PATH / ".lock"):
+            self._model(["ready"])
+
+    def __call__(self, input: list[str]) -> list[list[float]]:
+        return [vector.tolist() for vector in self._model(input)]
+
+    def embed_query(self, input: list[str]) -> list[list[float]]:
+        return self.__call__(input)
+
+    @staticmethod
+    def name() -> str:
+        return "minilm_l6_v2"
+
+    def get_config(self) -> dict:
+        return {}
+
+    def is_legacy(self) -> bool:
+        return False
+
+    def supported_spaces(self) -> list[str]:
+        return ["cosine"]
+
+    @staticmethod
+    def build_from_config(config: dict) -> "MiniLMEmbeddingFunction":
+        return MiniLMEmbeddingFunction()
+
+
 def get_embedding_function(cfg: dict) -> EmbeddingFunction:
     kind = cfg.get("kind", "hashing")
     if kind == "hashing":
         return HashingEmbeddingFunction(dims=cfg.get("dims", 384))
+    if kind == "minilm":
+        return MiniLMEmbeddingFunction()
     if kind == "sentence_transformer":
-        # Production path -- requires network access to a model hub.
         from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
         return SentenceTransformerEmbeddingFunction(model_name=cfg.get("model", "all-MiniLM-L6-v2"))
     raise ValueError(f"Unknown embedding kind '{kind}'")

@@ -3,10 +3,14 @@ agents/plot_critic.py
 -------------------------
 Checks plot logic: does the scene actually advance the chapter's stated
 objective and plot points, are stakes/conflict present, are open threads
-tracked. Reads open plot threads from the Story Bible so it can flag
+tracked. Reads open plot threads through the Story MCP server so it can flag
 threads that are quietly dropped as well as ones newly introduced.
 """
 from __future__ import annotations
+import json
+
+from mcp_servers.client import call_or_local
+from memory.factory import get_story_bible
 from models.state import NovelState
 from models.novel import CriticResult
 from llm.router import get_provider
@@ -25,12 +29,10 @@ def run_plot_critic(state: NovelState) -> NovelState:
     plan = state["scene_plan"]
     novel_id = state.get("novel_id", "novel-1")
 
-    open_threads: list[str] = []
-    try:
-        from memory.factory import get_story_bible
-        open_threads = get_story_bible(novel_id).get_open_plot_threads()
-    except Exception:
-        pass
+    open_threads = json.loads(call_or_local(
+        "story", "get_plot_threads", {"novel_id": novel_id, "structured": True},
+        lambda: json.dumps(get_story_bible(novel_id).get_open_plot_threads()),
+    ))
 
     provider = get_provider("criticism")
     prompt = (

@@ -6,13 +6,20 @@ export interface Project {
   novels: { id: string; title: string; status: string; updated_at: number }[];
 }
 
-export type JobAction = "pause" | "resume" | "cancel" | "approve" | "reject";
+export type JobAction = "pause" | "resume" | "cancel" | "approve" | "reject" | "revise" | "retry";
 
 export interface JobStatus {
   id: string;
   kind: string;
   status: "queued" | "running" | "completed" | "failed" | "waiting_for_approval" | "paused" | "cancelled";
-  detail: { approval_id?: string; stage?: string; chapter?: number; scene?: number; agent?: string; error?: string };
+  detail: { approval_id?: string; stage?: string; chapter?: number; scene?: number; agent?: string; error?: string;
+    scores?: Record<string, number>; targets?: Record<string, number>; findings?: Finding[] };
+}
+
+export interface Finding {
+  severity: "low" | "medium" | "high" | "critical";
+  description: string;
+  suggested_fix?: string;
 }
 
 export interface NovelDetail {
@@ -23,6 +30,7 @@ export interface NovelDetail {
   outline: { premise?: string; chapters?: { number: number; title: string; objective: string }[] };
   agent_activity: Record<string, { status: string; ts: number; duration_ms: number }>;
   active_job: JobStatus | null;
+  failed_job: JobStatus | null;
 }
 
 export interface Scene {
@@ -31,6 +39,7 @@ export interface Scene {
   prose: string;
   word_count: number;
   quality_overall: number;
+  quality_status: "" | "passed" | "needs_attention" | "accepted";
   version: number;
 }
 
@@ -167,8 +176,8 @@ export const api = {
   saveReview: (id: string, stage: "specification" | "outline", approval_id: string,
     values: Record<string, string | number>) =>
     request(`/novels/${id}/${stage}`, post({ approval_id, values }, "PATCH")),
-  control: (id: string, action: JobAction, approval_id?: string) =>
-    request<JobStatus>(`/jobs/${id}/control`, post({ action, approval_id })),
+  control: (id: string, action: JobAction, approval_id?: string, note = "") =>
+    request<JobStatus>(`/jobs/${id}/control`, post({ action, approval_id, note })),
   events: (id: string, signal: AbortSignal) => raw(`/jobs/${id}/events`, { signal }),
   save: (id: string, scene: Scene, prose: string) =>
     request<Scene>(`/novels/${id}/scenes/${scene.id}`, post({ version: scene.version, prose }, "PATCH")),

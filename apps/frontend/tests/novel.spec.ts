@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 test("create, approve, edit, export and reopen a demo novel", async ({ page }, testInfo) => {
   const pageErrors: string[] = [];
@@ -115,4 +115,78 @@ test("save settings, edit canon and recheck downstream continuity", async ({ pag
   await expect(page.getByText("Continuity review completed.")).toBeVisible();
   await expect(page.getByText("Arin found a receipt under the sealed ledger.", { exact: false })).toBeVisible();
   await expect(page.getByRole("button", { name: "Recheck continuity" })).toHaveCount(0);
+});
+
+const field = (page: Page, name: string) => page.getByRole("dialog", { name: "Settings" }).getByLabel(name);
+
+async function changeSettings(page: Page, change: () => Promise<void>) {
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await change();
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByRole("dialog", { name: "Settings" })).toBeHidden();
+}
+
+async function createNovel(page: Page, title: string) {
+  await page.getByRole("button", { name: "New novel" }).click();
+  await page.getByLabel("Title", { exact: true }).fill(title);
+  await page.getByLabel("Premise").fill("Two sisters run a lighthouse on a coast without ships.");
+  await page.getByLabel("Chapters", { exact: true }).fill("1");
+  await page.getByLabel("Scenes per chapter", { exact: true }).fill("1");
+  for (const stage of ["planning", "chapter"]) await page.getByLabel(stage, { exact: true }).uncheck();
+  await page.getByRole("button", { name: "Generate plan" }).click();
+}
+
+test("review a weak scene, then keep unsaved edits when leaving", async ({ page }) => {
+  await page.goto("/");
+  await changeSettings(page, async () => {
+    await page.getByRole("button", { name: "Generation", exact: true }).click();
+    await field(page, "Revision attempts").fill("0");
+    await page.getByText("Manuscript defaults", { exact: true }).click();
+    await field(page, "Autosave scenes by default").uncheck();
+  });
+  await createNovel(page, "The Dark Coast");
+  const review = page.locator(".job");
+  await expect(review).toContainText("still misses its target", { timeout: 30_000 });
+  await expect(review).toContainText("overall 2/10, target 7");
+  await expect(page.getByText("Needs attention")).toBeVisible();
+  await review.getByLabel("Instructions for another revision").fill("Let the storm break early.");
+  await review.getByRole("button", { name: "Revise again" }).click();
+  await expect(review).toContainText("completed", { timeout: 30_000 });
+  await expect(page.getByText("Needs attention")).toHaveCount(0);
+
+  await page.getByRole("button", { name: /Scene 1/ }).click();
+  const editor = page.getByRole("textbox", { name: "Scene prose" });
+  await editor.fill("An edit nobody has saved.");
+  const questions: string[] = [];
+  page.once("dialog", (dialog) => { questions.push(dialog.message()); void dialog.dismiss(); });
+  await page.getByRole("button", { name: "Novel Writers", exact: true }).click();
+  await expect(editor).toHaveValue("An edit nobody has saved.");
+  page.once("dialog", (dialog) => { questions.push(dialog.message()); void dialog.accept(); });
+  await page.getByRole("button", { name: "Novel Writers", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Your manuscripts" })).toBeVisible();
+  expect(questions).toEqual(["Discard your unsaved edits?", "Discard your unsaved edits?"]);
+  await changeSettings(page, async () => {
+    await page.getByRole("button", { name: "Generation", exact: true }).click();
+    await field(page, "Revision attempts").fill("");
+  });
+});
+
+test("reopen a failed novel, fix the model and retry", async ({ page }) => {
+  await page.goto("/");
+  await changeSettings(page, async () => {
+    await field(page, "Execution mode").selectOption("local");
+    await field(page, "Ollama (local) model").fill("missing-model");
+    await page.getByText("Advanced model options").click();
+    await field(page, "Request attempts").fill("1");
+  });
+  await createNovel(page, "The Unlit Lamp");
+  const status = page.locator(".job");
+  await expect(status).toContainText("failed", { timeout: 30_000 });
+  await page.reload();
+  await expect(status).toContainText("Could not connect to the model provider");
+  await expect(page.getByText("Generation failed before the first scene was saved.")).toBeVisible();
+  await changeSettings(page, async () => { await field(page, "Execution mode").selectOption("server"); });
+  await status.getByRole("button", { name: "Retry" }).click();
+  await expect(status).toContainText("completed", { timeout: 30_000 });
+  await expect(page.getByRole("button", { name: /Scene 1/ })).toBeVisible();
 });

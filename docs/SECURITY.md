@@ -25,11 +25,11 @@ Protect the application origin and HTTPS termination. Rotate the signing secret 
 
 ## External services
 
-Reference excerpts are treated as untrusted data. Agents call predefined MCP tools, and tool endpoints stay private. External research requires `NOVEL_WEB_RESEARCH=1` and configured research queries. Search excerpts include source attribution and are marked unverified. The configured model provider receives the request and the context included in it.
+Reference excerpts are treated as untrusted data. Agents call predefined MCP tools, and tool endpoints stay private. External research requires `NOVEL_WEB_RESEARCH=1` and configured research queries. Search excerpts include source attribution and are marked unverified. Hybrid search downloads the MiniLM model once from Chroma's file host and then runs locally. It sends no document text. Set `NOVEL_EMBEDDING=hashing` to prevent the download. The configured model provider receives the request and the context included in it.
 
 ## Shared deployment review
 
-Set request-rate and body-size limits at the proxy. Confirm parser isolation and quotas before making document ingestion publicly accessible. A dependency audit recorded four unique advisories for ChromaDB 1.5.9 and no fixed version at the time of that audit. The application uses Chroma's embedded client and keeps its standalone HTTP server out of the deployment. Current advisory remediation is **To be confirmed**. [Upstream tracking](https://github.com/chroma-core/chroma/issues/7909)
+Set request-rate and body-size limits at the proxy. Confirm parser isolation and quotas before making document ingestion publicly accessible. A dependency audit recorded four unique advisories for ChromaDB 1.5.9 and no fixed version at the time of that audit. The application uses Chroma's embedded client and keeps its standalone HTTP server out of the deployment. An audit on December 23, 2026 also listed orjson 3.13.0 and Pillow 13.0.0. All three packages were at their newest release, so no upgrade was available. [Upstream tracking](https://github.com/chroma-core/chroma/issues/7909)
 
 ## Related documents
 

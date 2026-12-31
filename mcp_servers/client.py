@@ -23,10 +23,12 @@ import atexit
 import os
 import sys
 import threading
+from collections.abc import Callable
 from concurrent.futures import Future
 from contextlib import AsyncExitStack
 from functools import lru_cache
 
+from utils.logger import warn
 from utils.metrics import execution_counters
 
 from mcp import ClientSession
@@ -79,7 +81,8 @@ class MCPClient:
         self._shutdown = asyncio.Event()
         async with AsyncExitStack() as stack:
             if self.server_module:
-                keys = ("NOVEL_CONFIG", "NOVEL_DATA_DIR", "NOVEL_WEB_RESEARCH", "PYTHONPATH")
+                keys = ("NOVEL_CONFIG", "NOVEL_DATA_DIR", "NOVEL_WEB_RESEARCH", "PYTHONPATH",
+                        "NOVEL_EMBEDDING", "NOVEL_MODEL_CACHE")
                 if self.server_module.split(".")[-2] in {"story_server", "knowledge_server"}:
                     keys += ("DATABASE_URL", "NOVEL_BIBLE_STORE")
                 environment = {key: os.environ[key] for key in keys if key in os.environ}
@@ -169,6 +172,15 @@ def get_client(server_module: str) -> MCPClient:
     if http_url:
         return _get_client_cached(cache_key, None, http_url)
     return _get_client_cached(cache_key, server_module, None)
+
+
+def call_or_local(server: str, tool: str, arguments: dict, local: Callable[[], str]) -> str:
+    """Call a workflow tool over MCP. Use the in-process equivalent if the server cannot answer."""
+    try:
+        return get_client(f"mcp_servers.{server}_server.server").call_tool(tool, arguments)
+    except Exception as exc:
+        warn(f"{server.title()} MCP server unavailable ({type(exc).__name__}). Using the in-process tool.")
+        return local()
 
 
 @atexit.register

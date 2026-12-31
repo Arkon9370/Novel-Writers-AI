@@ -32,6 +32,7 @@ class Preferences(BaseModel):
     max_revision_iterations: int | None = Field(default=None, ge=0, le=8)
     overall_threshold: float | None = Field(default=None, ge=0, le=10)
     continuity_threshold: float | None = Field(default=None, ge=0, le=10)
+    quality_gate: Literal["pause", "flag"] = "pause"
     exact_overlap_words: int | None = Field(default=None, ge=4, le=30)
     max_model_requests: int | None = Field(default=None, ge=1, le=100000)
     max_model_tokens: int | None = Field(default=None, ge=1, le=100000000)

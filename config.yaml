@@ -30,8 +30,8 @@ quality_thresholds:
   continuity: 7.0
 
 ingestion:
-  chunk_size: 800
-  overlap: 100
+  chunk_size: 400             # characters; the writer receives up to 400 from each matching passage
+  overlap: 80
 
 evaluation:
   exact_overlap_words: 12
@@ -40,9 +40,10 @@ vector_store:
   kind: chroma              # "chroma" | future: qdrant/pinecone/weaviate
   persist_directory: "./vector_store"
   collection_name: "novel_writer"
-  relevance_threshold: 0.15   # cosine similarity floor; hashing embeddings score lower than real embeddings
+  relevance_threshold: 0.15   # cosine floor for word matches
+  semantic_threshold: 0.2     # cosine floor for meaning matches; measured with `python -m evaluation.quality retrieval`
   embedding:
-    kind: hashing            # "hashing" (offline, deterministic) | "sentence_transformer" (needs model-hub access)
+    kind: hybrid             # "hybrid" (words + local MiniLM model) | "hashing" (words only) | "sentence_transformer"
     dims: 384
 
 story_bible:

@@ -17,6 +17,7 @@ export interface Preferences {
   max_revision_iterations: number | null;
   overall_threshold: number | null;
   continuity_threshold: number | null;
+  quality_gate: "pause" | "flag";
   exact_overlap_words: number | null;
   max_model_requests: number | null;
   max_model_tokens: number | null;

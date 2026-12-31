@@ -3,17 +3,13 @@ evaluation/metrics.py
 ------------------------
 Structured metrics for the benchmark (Section 34). Three tiers:
 
-  AgentMetrics  -- did the pipeline mechanically work (success rate,
-                   tool-call success, routing, latency, failures)
+  AgentMetrics  -- named workflow checks, tool-call success, latency, failures
   NovelMetrics  -- the Quality Judge's own scores, aggregated
   SystemMetrics -- generation time, LLM calls, revision count, recovery
 
-Honesty note: with MockProvider (the only provider this sandbox can run
-without live model/API access), NovelMetrics quality scores are the
-Judge's scores against a fixed mock response, not a measurement of real
-prose quality -- they exist to prove the scoring/aggregation/reporting
-pipeline itself works correctly, wired to real generation runs, not to
-claim anything about writing quality. Section 34 also asks for a human
+The demo provider returns fixed scores, so a demo report leaves quality out.
+With a real model the scores are that model's opinion of its own draft. Use
+evaluation/quality.py for accuracy against labelled answers. Section 34 also asks for a human
 preference metric; that's collected out of band (it needs an actual
 human reader) and is intentionally left as a manual field in the report,
 not fabricated here.
@@ -25,6 +21,7 @@ from pydantic import BaseModel, Field
 class AgentMetrics(BaseModel):
     task_id: str
     task_success: bool
+    checks: dict[str, bool] = Field(default_factory=dict)
     tool_calls_attempted: int = 0
     tool_calls_succeeded: int = 0
     agent_failures: list[str] = Field(default_factory=list)
@@ -91,5 +88,5 @@ class BenchmarkReport(BaseModel):
 
     @property
     def avg_overall_quality(self) -> float | None:
-        vals = [r.novel.avg_overall for r in self.results if r.novel]
+        vals = [r.novel.avg_overall for r in self.results if r.novel and r.novel.avg_overall]
         return sum(vals) / len(vals) if vals else None

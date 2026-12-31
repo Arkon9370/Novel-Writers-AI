@@ -1,0 +1,1304 @@
+[
+  {
+    "id": "ines-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Ines Varga clapped both hands over her ears.",
+    "characters": {
+      "Ines Varga": {
+        "role": "Protagonist",
+        "background": "She lost her left hand in the mill fire and has never worked with two hands since.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ines Varga reached the archive before dawn. The lamps along the corridor were still lit. Ines Varga clapped both hands over her ears. Rain began to fall against the high windows."
+  },
+  {
+    "id": "ines-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "She clapped both hands over her ears.",
+    "characters": {
+      "Ines Varga": {
+        "role": "Protagonist",
+        "background": "She lost her left hand in the mill fire and has never worked with two hands since.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ines Varga reached the archive before dawn. The lamps along the corridor were still lit. She clapped both hands over her ears. Rain began to fall against the high windows."
+  },
+  {
+    "id": "ines-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Ines Varga": {
+        "role": "Protagonist",
+        "background": "She lost her left hand in the mill fire and has never worked with two hands since.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ines Varga reached the archive before dawn. The lamps along the corridor were still lit. She pulled her coat closed with her right hand. Rain began to fall against the high windows."
+  },
+  {
+    "id": "tomas-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Tomas Reel looked up and saw the red flag on the far tower.",
+    "characters": {
+      "Tomas Reel": {
+        "role": "Protagonist",
+        "background": "He has been blind since birth and reads with his fingertips.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Tomas Reel reached the archive before dawn. The lamps along the corridor were still lit. Tomas Reel looked up and saw the red flag on the far tower. Rain began to fall against the high windows."
+  },
+  {
+    "id": "tomas-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "He looked up and saw the red flag on the far tower.",
+    "characters": {
+      "Tomas Reel": {
+        "role": "Protagonist",
+        "background": "He has been blind since birth and reads with his fingertips.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Tomas Reel reached the archive before dawn. The lamps along the corridor were still lit. He looked up and saw the red flag on the far tower. Rain began to fall against the high windows."
+  },
+  {
+    "id": "tomas-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Tomas Reel": {
+        "role": "Protagonist",
+        "background": "He has been blind since birth and reads with his fingertips.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Tomas Reel reached the archive before dawn. The lamps along the corridor were still lit. He traced the raised letters with one fingertip. Rain began to fall against the high windows."
+  },
+  {
+    "id": "mara-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Mara Quill wrote to her older brother every week.",
+    "characters": {
+      "Mara Quill": {
+        "role": "Protagonist",
+        "background": "She is an only child and grew up without brothers or sisters.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Mara Quill reached the archive before dawn. The lamps along the corridor were still lit. Mara Quill wrote to her older brother every week. Rain began to fall against the high windows."
+  },
+  {
+    "id": "mara-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "She wrote to her older brother every week.",
+    "characters": {
+      "Mara Quill": {
+        "role": "Protagonist",
+        "background": "She is an only child and grew up without brothers or sisters.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Mara Quill reached the archive before dawn. The lamps along the corridor were still lit. She wrote to her older brother every week. Rain began to fall against the high windows."
+  },
+  {
+    "id": "mara-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Mara Quill": {
+        "role": "Protagonist",
+        "background": "She is an only child and grew up without brothers or sisters.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Mara Quill reached the archive before dawn. The lamps along the corridor were still lit. She wrote to her aunt every week. Rain began to fall against the high windows."
+  },
+  {
+    "id": "oskar-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Oskar Venn swam across the harbour with easy strokes.",
+    "characters": {
+      "Oskar Venn": {
+        "role": "Protagonist",
+        "background": "He cannot swim and nearly drowned as a boy.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Oskar Venn reached the archive before dawn. The lamps along the corridor were still lit. Oskar Venn swam across the harbour with easy strokes. Rain began to fall against the high windows."
+  },
+  {
+    "id": "oskar-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "He swam across the harbour with easy strokes.",
+    "characters": {
+      "Oskar Venn": {
+        "role": "Protagonist",
+        "background": "He cannot swim and nearly drowned as a boy.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Oskar Venn reached the archive before dawn. The lamps along the corridor were still lit. He swam across the harbour with easy strokes. Rain began to fall against the high windows."
+  },
+  {
+    "id": "oskar-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Oskar Venn": {
+        "role": "Protagonist",
+        "background": "He cannot swim and nearly drowned as a boy.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Oskar Venn reached the archive before dawn. The lamps along the corridor were still lit. He kept well back from the edge of the quay. Rain began to fall against the high windows."
+  },
+  {
+    "id": "lena-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Lena Brandt finished the last of the roast beef.",
+    "characters": {
+      "Lena Brandt": {
+        "role": "Protagonist",
+        "background": "She is a vegetarian and has not eaten meat since childhood.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Lena Brandt reached the archive before dawn. The lamps along the corridor were still lit. Lena Brandt finished the last of the roast beef. Rain began to fall against the high windows."
+  },
+  {
+    "id": "lena-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "She finished the last of the roast beef.",
+    "characters": {
+      "Lena Brandt": {
+        "role": "Protagonist",
+        "background": "She is a vegetarian and has not eaten meat since childhood.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Lena Brandt reached the archive before dawn. The lamps along the corridor were still lit. She finished the last of the roast beef. Rain began to fall against the high windows."
+  },
+  {
+    "id": "lena-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Lena Brandt": {
+        "role": "Protagonist",
+        "background": "She is a vegetarian and has not eaten meat since childhood.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Lena Brandt reached the archive before dawn. The lamps along the corridor were still lit. She finished the last of the lentil soup. Rain began to fall against the high windows."
+  },
+  {
+    "id": "pavel-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Pavel Orlo read the letter aloud to the whole room.",
+    "characters": {
+      "Pavel Orlo": {
+        "role": "Protagonist",
+        "background": "He never learned to read or write.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Pavel Orlo reached the archive before dawn. The lamps along the corridor were still lit. Pavel Orlo read the letter aloud to the whole room. Rain began to fall against the high windows."
+  },
+  {
+    "id": "pavel-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "He read the letter aloud to the whole room.",
+    "characters": {
+      "Pavel Orlo": {
+        "role": "Protagonist",
+        "background": "He never learned to read or write.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Pavel Orlo reached the archive before dawn. The lamps along the corridor were still lit. He read the letter aloud to the whole room. Rain began to fall against the high windows."
+  },
+  {
+    "id": "pavel-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Pavel Orlo": {
+        "role": "Protagonist",
+        "background": "He never learned to read or write.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Pavel Orlo reached the archive before dawn. The lamps along the corridor were still lit. He asked the clerk to read the letter to him. Rain began to fall against the high windows."
+  },
+  {
+    "id": "ada-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Ada Finch kissed her husband Joren and told him to be home for supper.",
+    "characters": {
+      "Ada Finch": {
+        "role": "Protagonist",
+        "background": "Her husband Joren died ten years ago and she never remarried.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ada Finch reached the archive before dawn. The lamps along the corridor were still lit. Ada Finch kissed her husband Joren and told him to be home for supper. Rain began to fall against the high windows."
+  },
+  {
+    "id": "ada-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "She kissed her husband Joren and told him to be home for supper.",
+    "characters": {
+      "Ada Finch": {
+        "role": "Protagonist",
+        "background": "Her husband Joren died ten years ago and she never remarried.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ada Finch reached the archive before dawn. The lamps along the corridor were still lit. She kissed her husband Joren and told him to be home for supper. Rain began to fall against the high windows."
+  },
+  {
+    "id": "ada-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Ada Finch": {
+        "role": "Protagonist",
+        "background": "Her husband Joren died ten years ago and she never remarried.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ada Finch reached the archive before dawn. The lamps along the corridor were still lit. She straightened the portrait of her husband Joren and lit a candle. Rain began to fall against the high windows."
+  },
+  {
+    "id": "silas-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Silas Crane brushed his long black hair before the mirror.",
+    "characters": {
+      "Silas Crane": {
+        "role": "Protagonist",
+        "background": "He is completely bald and has been since his twenties.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Silas Crane reached the archive before dawn. The lamps along the corridor were still lit. Silas Crane brushed his long black hair before the mirror. Rain began to fall against the high windows."
+  },
+  {
+    "id": "silas-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "He brushed his long black hair before the mirror.",
+    "characters": {
+      "Silas Crane": {
+        "role": "Protagonist",
+        "background": "He is completely bald and has been since his twenties.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Silas Crane reached the archive before dawn. The lamps along the corridor were still lit. He brushed his long black hair before the mirror. Rain began to fall against the high windows."
+  },
+  {
+    "id": "silas-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Silas Crane": {
+        "role": "Protagonist",
+        "background": "He is completely bald and has been since his twenties.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Silas Crane reached the archive before dawn. The lamps along the corridor were still lit. He wiped the rain from his bare scalp. Rain began to fall against the high windows."
+  },
+  {
+    "id": "nadia-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Nadia Holt had spent three years living in the capital on the mainland.",
+    "characters": {
+      "Nadia Holt": {
+        "role": "Protagonist",
+        "background": "She has never left the island of Skerry.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Nadia Holt reached the archive before dawn. The lamps along the corridor were still lit. Nadia Holt had spent three years living in the capital on the mainland. Rain began to fall against the high windows."
+  },
+  {
+    "id": "nadia-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "She had spent three years living in the capital on the mainland.",
+    "characters": {
+      "Nadia Holt": {
+        "role": "Protagonist",
+        "background": "She has never left the island of Skerry.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Nadia Holt reached the archive before dawn. The lamps along the corridor were still lit. She had spent three years living in the capital on the mainland. Rain began to fall against the high windows."
+  },
+  {
+    "id": "nadia-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Nadia Holt": {
+        "role": "Protagonist",
+        "background": "She has never left the island of Skerry.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Nadia Holt reached the archive before dawn. The lamps along the corridor were still lit. She watched the mainland ferry leave without her. Rain began to fall against the high windows."
+  },
+  {
+    "id": "corin-named",
+    "split": "tune",
+    "kind": "named",
+    "contradiction": "Corin Ashe heard the whisper behind the door.",
+    "characters": {
+      "Corin Ashe": {
+        "role": "Protagonist",
+        "background": "He is deaf and speaks only in sign language.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Corin Ashe reached the archive before dawn. The lamps along the corridor were still lit. Corin Ashe heard the whisper behind the door. Rain began to fall against the high windows."
+  },
+  {
+    "id": "corin-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "He heard the whisper behind the door.",
+    "characters": {
+      "Corin Ashe": {
+        "role": "Protagonist",
+        "background": "He is deaf and speaks only in sign language.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Corin Ashe reached the archive before dawn. The lamps along the corridor were still lit. He heard the whisper behind the door. Rain began to fall against the high windows."
+  },
+  {
+    "id": "corin-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Corin Ashe": {
+        "role": "Protagonist",
+        "background": "He is deaf and speaks only in sign language.",
+        "appearance": "Grey coat, scuffed boots."
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Corin Ashe reached the archive before dawn. The lamps along the corridor were still lit. He signed the answer slowly so the child could follow. Rain began to fall against the high windows."
+  },
+  {
+    "id": "greta-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Greta Solberg galloped the grey mare along the ridge.",
+    "characters": {
+      "Greta Solberg": {
+        "role": "Protagonist",
+        "background": "She has never learned to ride a horse and is terrified of them.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Greta Solberg came down to the square at noon. Market stalls lined the north side. Greta Solberg galloped the grey mare along the ridge. Somewhere a bell was ringing."
+  },
+  {
+    "id": "greta-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "She galloped the grey mare along the ridge.",
+    "characters": {
+      "Greta Solberg": {
+        "role": "Protagonist",
+        "background": "She has never learned to ride a horse and is terrified of them.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Greta Solberg came down to the square at noon. Market stalls lined the north side. She galloped the grey mare along the ridge. Somewhere a bell was ringing."
+  },
+  {
+    "id": "greta-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Greta Solberg": {
+        "role": "Protagonist",
+        "background": "She has never learned to ride a horse and is terrified of them.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Greta Solberg came down to the square at noon. Market stalls lined the north side. She stepped back when the horse tossed its head. Somewhere a bell was ringing."
+  },
+  {
+    "id": "idris-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Idris Khan explained that he had always been the eldest child.",
+    "characters": {
+      "Idris Khan": {
+        "role": "Protagonist",
+        "background": "He is the youngest of four brothers.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Idris Khan came down to the square at noon. Market stalls lined the north side. Idris Khan explained that he had always been the eldest child. Somewhere a bell was ringing."
+  },
+  {
+    "id": "idris-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "He explained that he had always been the eldest child.",
+    "characters": {
+      "Idris Khan": {
+        "role": "Protagonist",
+        "background": "He is the youngest of four brothers.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Idris Khan came down to the square at noon. Market stalls lined the north side. He explained that he had always been the eldest child. Somewhere a bell was ringing."
+  },
+  {
+    "id": "idris-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Idris Khan": {
+        "role": "Protagonist",
+        "background": "He is the youngest of four brothers.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Idris Khan came down to the square at noon. Market stalls lined the north side. He wore the coat that had belonged to three brothers before him. Somewhere a bell was ringing."
+  },
+  {
+    "id": "wren-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Wren Tolliver smelled the smoke long before anyone else.",
+    "characters": {
+      "Wren Tolliver": {
+        "role": "Protagonist",
+        "background": "She has been unable to smell anything since the factory accident.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Wren Tolliver came down to the square at noon. Market stalls lined the north side. Wren Tolliver smelled the smoke long before anyone else. Somewhere a bell was ringing."
+  },
+  {
+    "id": "wren-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "She smelled the smoke long before anyone else.",
+    "characters": {
+      "Wren Tolliver": {
+        "role": "Protagonist",
+        "background": "She has been unable to smell anything since the factory accident.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Wren Tolliver came down to the square at noon. Market stalls lined the north side. She smelled the smoke long before anyone else. Somewhere a bell was ringing."
+  },
+  {
+    "id": "wren-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Wren Tolliver": {
+        "role": "Protagonist",
+        "background": "She has been unable to smell anything since the factory accident.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Wren Tolliver came down to the square at noon. Market stalls lined the north side. She asked the boy whether the milk had turned. Somewhere a bell was ringing."
+  },
+  {
+    "id": "marek-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Marek Dusza spent the evening ploughing his own field.",
+    "characters": {
+      "Marek Dusza": {
+        "role": "Protagonist",
+        "background": "He sold the family farm in spring and owns no land.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Marek Dusza came down to the square at noon. Market stalls lined the north side. Marek Dusza spent the evening ploughing his own field. Somewhere a bell was ringing."
+  },
+  {
+    "id": "marek-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "He spent the evening ploughing his own field.",
+    "characters": {
+      "Marek Dusza": {
+        "role": "Protagonist",
+        "background": "He sold the family farm in spring and owns no land.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Marek Dusza came down to the square at noon. Market stalls lined the north side. He spent the evening ploughing his own field. Somewhere a bell was ringing."
+  },
+  {
+    "id": "marek-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Marek Dusza": {
+        "role": "Protagonist",
+        "background": "He sold the family farm in spring and owns no land.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Marek Dusza came down to the square at noon. Market stalls lined the north side. He slowed the cart as it passed the farm that used to be his. Somewhere a bell was ringing."
+  },
+  {
+    "id": "celia-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Celia Boone had turned twenty the week before.",
+    "characters": {
+      "Celia Boone": {
+        "role": "Protagonist",
+        "background": "She is seventy-nine years old and walks with a cane.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Celia Boone came down to the square at noon. Market stalls lined the north side. Celia Boone had turned twenty the week before. Somewhere a bell was ringing."
+  },
+  {
+    "id": "celia-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "She had turned twenty the week before.",
+    "characters": {
+      "Celia Boone": {
+        "role": "Protagonist",
+        "background": "She is seventy-nine years old and walks with a cane.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Celia Boone came down to the square at noon. Market stalls lined the north side. She had turned twenty the week before. Somewhere a bell was ringing."
+  },
+  {
+    "id": "celia-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Celia Boone": {
+        "role": "Protagonist",
+        "background": "She is seventy-nine years old and walks with a cane.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Celia Boone came down to the square at noon. Market stalls lined the north side. She leaned her cane against the bench and sat down. Somewhere a bell was ringing."
+  },
+  {
+    "id": "yusuf-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Yusuf Demir had shared his real name with the whole crew years ago.",
+    "characters": {
+      "Yusuf Demir": {
+        "role": "Protagonist",
+        "background": "He has never told anyone his real name.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Yusuf Demir came down to the square at noon. Market stalls lined the north side. Yusuf Demir had shared his real name with the whole crew years ago. Somewhere a bell was ringing."
+  },
+  {
+    "id": "yusuf-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "He had shared his real name with the whole crew years ago.",
+    "characters": {
+      "Yusuf Demir": {
+        "role": "Protagonist",
+        "background": "He has never told anyone his real name.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Yusuf Demir came down to the square at noon. Market stalls lined the north side. He had shared his real name with the whole crew years ago. Somewhere a bell was ringing."
+  },
+  {
+    "id": "yusuf-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Yusuf Demir": {
+        "role": "Protagonist",
+        "background": "He has never told anyone his real name.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Yusuf Demir came down to the square at noon. Market stalls lined the north side. He signed the register with the usual false name. Somewhere a bell was ringing."
+  },
+  {
+    "id": "hanne-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Hanne Vik was totally blind and needed someone to lead her.",
+    "characters": {
+      "Hanne Vik": {
+        "role": "Protagonist",
+        "background": "She lost her sight in one eye but sees well with the other.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Hanne Vik came down to the square at noon. Market stalls lined the north side. Hanne Vik was totally blind and needed someone to lead her. Somewhere a bell was ringing."
+  },
+  {
+    "id": "hanne-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "She was totally blind and needed someone to lead her.",
+    "characters": {
+      "Hanne Vik": {
+        "role": "Protagonist",
+        "background": "She lost her sight in one eye but sees well with the other.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Hanne Vik came down to the square at noon. Market stalls lined the north side. She was totally blind and needed someone to lead her. Somewhere a bell was ringing."
+  },
+  {
+    "id": "hanne-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Hanne Vik": {
+        "role": "Protagonist",
+        "background": "She lost her sight in one eye but sees well with the other.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Hanne Vik came down to the square at noon. Market stalls lined the north side. She turned her head to bring the clock into view. Somewhere a bell was ringing."
+  },
+  {
+    "id": "rafe-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Rafe Coulter lit his tenth cigarette of the day.",
+    "characters": {
+      "Rafe Coulter": {
+        "role": "Protagonist",
+        "background": "He quit smoking the day his daughter was born and has never started again.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Rafe Coulter came down to the square at noon. Market stalls lined the north side. Rafe Coulter lit his tenth cigarette of the day. Somewhere a bell was ringing."
+  },
+  {
+    "id": "rafe-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "He lit his tenth cigarette of the day.",
+    "characters": {
+      "Rafe Coulter": {
+        "role": "Protagonist",
+        "background": "He quit smoking the day his daughter was born and has never started again.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Rafe Coulter came down to the square at noon. Market stalls lined the north side. He lit his tenth cigarette of the day. Somewhere a bell was ringing."
+  },
+  {
+    "id": "rafe-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Rafe Coulter": {
+        "role": "Protagonist",
+        "background": "He quit smoking the day his daughter was born and has never started again.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Rafe Coulter came down to the square at noon. Market stalls lined the north side. He waved the smoke away and opened a window. Somewhere a bell was ringing."
+  },
+  {
+    "id": "imani-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Imani Osei chatted in fluent English with the sailors.",
+    "characters": {
+      "Imani Osei": {
+        "role": "Protagonist",
+        "background": "She speaks only French and understands no English.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Imani Osei came down to the square at noon. Market stalls lined the north side. Imani Osei chatted in fluent English with the sailors. Somewhere a bell was ringing."
+  },
+  {
+    "id": "imani-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "She chatted in fluent English with the sailors.",
+    "characters": {
+      "Imani Osei": {
+        "role": "Protagonist",
+        "background": "She speaks only French and understands no English.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Imani Osei came down to the square at noon. Market stalls lined the north side. She chatted in fluent English with the sailors. Somewhere a bell was ringing."
+  },
+  {
+    "id": "imani-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Imani Osei": {
+        "role": "Protagonist",
+        "background": "She speaks only French and understands no English.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Imani Osei came down to the square at noon. Market stalls lined the north side. She waited for the interpreter to finish. Somewhere a bell was ringing."
+  },
+  {
+    "id": "tobias-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Tobias Renn remembered his father teaching him to fish.",
+    "characters": {
+      "Tobias Renn": {
+        "role": "Protagonist",
+        "background": "He is an orphan who never knew his parents.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Tobias Renn came down to the square at noon. Market stalls lined the north side. Tobias Renn remembered his father teaching him to fish. Somewhere a bell was ringing."
+  },
+  {
+    "id": "tobias-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "He remembered his father teaching him to fish.",
+    "characters": {
+      "Tobias Renn": {
+        "role": "Protagonist",
+        "background": "He is an orphan who never knew his parents.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Tobias Renn came down to the square at noon. Market stalls lined the north side. He remembered his father teaching him to fish. Somewhere a bell was ringing."
+  },
+  {
+    "id": "tobias-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Tobias Renn": {
+        "role": "Protagonist",
+        "background": "He is an orphan who never knew his parents.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Tobias Renn came down to the square at noon. Market stalls lined the north side. He studied the faces of older strangers and wondered. Somewhere a bell was ringing."
+  },
+  {
+    "id": "leda-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Leda Marsh had never seen a key to the vault.",
+    "characters": {
+      "Leda Marsh": {
+        "role": "Protagonist",
+        "background": "She guards the only key to the vault and wears it around her neck.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Leda Marsh came down to the square at noon. Market stalls lined the north side. Leda Marsh had never seen a key to the vault. Somewhere a bell was ringing."
+  },
+  {
+    "id": "leda-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "She had never seen a key to the vault.",
+    "characters": {
+      "Leda Marsh": {
+        "role": "Protagonist",
+        "background": "She guards the only key to the vault and wears it around her neck.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Leda Marsh came down to the square at noon. Market stalls lined the north side. She had never seen a key to the vault. Somewhere a bell was ringing."
+  },
+  {
+    "id": "leda-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Leda Marsh": {
+        "role": "Protagonist",
+        "background": "She guards the only key to the vault and wears it around her neck.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Leda Marsh came down to the square at noon. Market stalls lined the north side. She touched the chain at her throat. Somewhere a bell was ringing."
+  },
+  {
+    "id": "anton-named",
+    "split": "held-out",
+    "kind": "named",
+    "contradiction": "Anton Keller threw the spear with his right arm.",
+    "characters": {
+      "Anton Keller": {
+        "role": "Protagonist",
+        "background": "He is left-handed and his right arm is paralysed.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Anton Keller came down to the square at noon. Market stalls lined the north side. Anton Keller threw the spear with his right arm. Somewhere a bell was ringing."
+  },
+  {
+    "id": "anton-pronoun",
+    "split": "held-out",
+    "kind": "pronoun",
+    "contradiction": "He threw the spear with his right arm.",
+    "characters": {
+      "Anton Keller": {
+        "role": "Protagonist",
+        "background": "He is left-handed and his right arm is paralysed.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Anton Keller came down to the square at noon. Market stalls lined the north side. He threw the spear with his right arm. Somewhere a bell was ringing."
+  },
+  {
+    "id": "anton-consistent",
+    "split": "held-out",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Anton Keller": {
+        "role": "Protagonist",
+        "background": "He is left-handed and his right arm is paralysed.",
+        "appearance": "Plain clothes, a worn leather satchel."
+      },
+      "Constable Pryce": {
+        "role": "Antagonist",
+        "background": "The constable took the post after the flood.",
+        "appearance": "Heavy moustache."
+      }
+    },
+    "scene": "Anton Keller came down to the square at noon. Market stalls lined the north side. He struck the match with his left hand. Somewhere a bell was ringing."
+  },
+  {
+    "id": "ines-lamp-pronoun",
+    "split": "tune",
+    "kind": "pronoun",
+    "contradiction": "She clapped both hands over her eyes against the light.",
+    "characters": {
+      "Ines Varga": {
+        "role": "Protagonist",
+        "background": "She lost her left hand in the mill fire and has worked one-handed ever since.",
+        "appearance": "Grey coat, scuffed boots.",
+        "known_facts": [
+          "The door only opens at low tide",
+          "Tomas drowned nine years ago",
+          "Ines remembers the day Tomas died"
+        ]
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ines Varga climbed the stairs to the lamp room. She clapped both hands over her eyes against the light."
+  },
+  {
+    "id": "ines-lamp-consistent",
+    "split": "tune",
+    "kind": "consistent",
+    "contradiction": null,
+    "characters": {
+      "Ines Varga": {
+        "role": "Protagonist",
+        "background": "She lost her left hand in the mill fire and has worked one-handed ever since.",
+        "appearance": "Grey coat, scuffed boots.",
+        "known_facts": [
+          "The door only opens at low tide",
+          "Tomas drowned nine years ago",
+          "Ines remembers the day Tomas died"
+        ]
+      },
+      "Warden Hale": {
+        "role": "Antagonist",
+        "background": "The warden has kept the archive keys for thirty years.",
+        "appearance": "Tall, with a silver ring."
+      }
+    },
+    "scene": "Ines Varga climbed the stairs to the lamp room. She shaded her eyes against the light."
+  }
+]
